@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vocab Up">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Vocab Up</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1d2330; --sub:#6b7280; --line:#e6e2d9;
+  --accent:#2f6fed; --accent-soft:#e7efff; --good:#1f9d6b; --good-soft:#e3f6ee;
+  --bad:#d64545; --bad-soft:#fde8e8; --gold:#e0a100;
+  --c-daily:#2f6fed; --c-vivid:#9b51e0; --c-upgrade:#e07a1f; --c-present:#1f9d6b; --c-core:#0e8fa8; --c-ngsl:#4a5bd4; --c-spoken:#d4513a; --c-mine:#c2417a;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14161c; --card:#1e2129; --ink:#eef0f4; --sub:#9aa1ad; --line:#2c303a;
+    --accent:#6d9bff; --accent-soft:#22304d; --good:#3fcf8e; --good-soft:#173a2c;
+    --bad:#ff6b6b; --bad-soft:#3d1f22; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Helvetica Neue",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:16px 16px 32px;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.02em}
+.brand span{color:var(--accent)}
+.pills{display:flex;gap:8px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;display:flex;gap:4px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.lvl{display:flex;align-items:center;gap:14px}
+.ring{width:64px;height:64px;flex:none}
+.lvl h2{margin:0;font-size:18px}
+.lvl p{margin:2px 0 0;color:var(--sub);font-size:13px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.section-t{font-size:13px;color:var(--sub);font-weight:700;margin:20px 4px 8px;letter-spacing:.04em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-height:104px;display:flex;flex-direction:column;gap:4px;transition:transform .1s}
+.mode:active{transform:scale(.97)}
+.mode .ic{font-size:24px}
+.mode b{font-size:16px}
+.mode small{color:var(--sub);font-size:12px;line-height:1.4}
+.mode.wide{grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center;gap:12px}
+.badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:2px 9px}
+.badge.zero{background:var(--line);color:var(--sub)}
+.cats{display:grid;gap:8px}
+.cat{display:flex;align-items:center;gap:10px;font-size:14px}
+.cat .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cat .nm{width:104px;flex:none}
+.cat .bar{flex:1;margin:0}
+.cat .n{width:58px;text-align:right;color:var(--sub);font-size:12px;flex:none}
+.foot{margin-top:auto;padding-top:24px;display:flex;justify-content:center;gap:16px}
+.link{color:var(--sub);font-size:13px;text-decoration:underline}
+/* game */
+.ghead{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.x{font-size:22px;width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--line);flex:none}
+.gbar{flex:1}
+.combo{font-weight:800;font-size:14px;color:var(--gold);min-width:56px;text-align:right}
+.q{padding:22px 18px;text-align:center;position:relative}
+.q .tag{position:absolute;top:10px;left:12px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff}
+.q .dir{position:absolute;top:10px;right:12px;font-size:11px;color:var(--sub);font-weight:700}
+.q .prompt{font-size:26px;font-weight:800;margin:18px 0 6px;line-height:1.3;word-break:break-word}
+.q .prompt.ja{font-size:22px}
+.q .prompt.sent{font-size:19px;font-weight:600;text-align:left}
+.q .hint{color:var(--sub);font-size:14px}
+mark{background:var(--bad-soft);color:var(--bad);padding:0 4px;border-radius:6px;font-weight:800}
+mark.good{background:var(--good-soft);color:var(--good)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;font-size:17px;font-weight:600;min-height:56px;transition:transform .08s}
+.opt:active{transform:scale(.98)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.dim{opacity:.5}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;display:none}
+.fb.show{display:block;animation:pop .2s ease-out}
+.fb.ok{background:var(--good-soft)} .fb.ng{background:var(--bad-soft)}
+.fb h3{margin:0 0 4px;font-size:16px}
+.fb .ex{font-size:15px;margin-top:6px}
+.fb .exj{font-size:13px;color:var(--sub)}
+.btn{display:block;width:100%;background:var(--accent);color:#fff;border-radius:14px;padding:15px;font-size:17px;font-weight:800;margin-top:14px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s}
+.float{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-weight:900;font-size:28px;color:var(--gold);pointer-events:none;animation:up .8s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
+/* flash */
+.flip{perspective:1000px;height:400px;margin-top:6px}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px}
+.face.back{transform:rotateY(180deg)}
+.face .big{font-size:28px;font-weight:800;line-height:1.3}
+.face .mid{font-size:20px;font-weight:700}
+.face .ex{margin-top:14px;font-size:15px}
+.face .tap{position:absolute;bottom:12px;font-size:12px;color:var(--sub)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .btn{margin-top:12px}
+.btn.red{background:var(--bad)} .btn.green{background:var(--good)}
+/* result */
+.res{text-align:center;padding:26px 18px}
+.stars{font-size:40px;letter-spacing:6px;margin:6px 0}
+.res h2{margin:6px 0 2px;font-size:24px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.stats3 div{background:var(--bg);border-radius:12px;padding:10px 4px}
+.stats3 b{display:block;font-size:20px}
+.stats3 small{color:var(--sub);font-size:12px}
+.miss{text-align:left;margin-top:14px}
+.miss li{margin:6px 0;font-size:14px}
+.miss ul{padding-left:18px;margin:6px 0}
+/* list */
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px;-webkit-user-select:text;user-select:text}
+.item{padding:12px 4px;border-bottom:1px solid var(--line)}
+.item .en{font-weight:700}
+.item .ja{color:var(--sub);font-size:14px}
+.lv{float:right;display:flex;gap:3px;margin-top:6px}
+.lv i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.lv i.f{background:var(--good)}
+.hook{margin-top:10px;font-size:13px;color:var(--sub);background:var(--bg);border-radius:10px;padding:8px 10px;text-align:left}
+textarea.search{min-height:180px;font-size:15px;line-height:1.5;resize:vertical}
+.em{font-size:44px;line-height:1.1;margin-bottom:6px}
+.fb .em{font-size:36px;float:right;margin:0 0 4px 8px}
+.knownbtn{display:block;margin:10px auto 0;font-size:13px}
+.item.kn{opacity:.55}
+.kntag{font-size:11px;color:var(--good);margin-right:6px;align-self:center}
+.sortcard{text-align:center;padding:30px 18px;min-height:300px;display:flex;flex-direction:column;justify-content:center}
+.credit{margin-top:18px;font-size:11px;color:var(--sub);line-height:1.5;text-align:center}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ DATA ============ */
+// [英語, 日本語, 例文, 覚え方, 絵, 例文訳]
+const RAW = {"core":[["create","創り出す・引き起こす","We created a new model for the thruster.","creature(生き物)=「創られたもの」","🛠️","私たちはスラスタの新しいモデルを作った。"],
+["increase","増える・増やす","Thrust increases with RF power.","⇔ decrease。名詞も同じ形","📈","推力はRF電力とともに増加する。"],
+["improve","向上させる・よくなる","I want to improve my English.","名詞 improvement(改善)","⬆️","英語力を上げたい。"],
+["consider","よく考える・〜とみなす","I'm considering moving to Tokyo.","considerate は「思いやりのある」","🤔","東京への引っ越しを考えている。"],
+["suggest","提案する・示唆する","The data suggest a different mechanism.","suggestion=提案。発表では「示唆する」で多用","💡","そのデータは別のメカニズムを示唆している。"],
+["require","必要とする","This experiment requires a lot of patience.","requirement=要件","⏳","この実験にはかなりの忍耐が必要だ。"],
+["provide","提供する","The university provides free Wi-Fi.","pro(前もって)+vide(見る)=備える","📶","大学は無料Wi-Fiを提供している。"],
+["allow","許す・可能にする","This design allows higher pressure.","allow A to do の形でよく使う","🚪","この設計ならより高い圧力が可能になる。"],
+["achieve","達成する","We finally achieved stable operation.","achievement=達成・業績","🏆","ついに安定した運転を達成した。"],
+["maintain","維持する","It's hard to maintain the plasma at 100 W.","メンテナンス(maintenance)の動詞","🔧","100 Wでプラズマを維持するのは難しい。"],
+["reduce","減らす","We need to reduce heat loss.","re(後ろへ)+duce(導く)","📉","熱損失を減らす必要がある。"],
+["obtain","得る","We obtained similar results.","get の改まった言い方","📥","同様の結果が得られた。"],
+["involve","含む・巻き込む","The project involves three universities.","be involved in ~ =〜に関わる","🤝","そのプロジェクトには3つの大学が関わっている。"],
+["indicate","示す","The arrow indicates the flow direction.","インジケーター(指示器)","👉","矢印は流れの向きを示している。"],
+["assume","仮定する・思い込む","We assume the flow is choked.","assumption=仮定","📐","流れはチョークしていると仮定する。"],
+["determine","決定する・特定する","The throat area determines the pressure.","be determined to do=固く決意している","🎯","スロート面積が圧力を決める。"],
+["recognize","認識する・見覚えがある","I didn't recognize you with glasses.","re(再び)+cognize(知る)","👓","眼鏡をかけていたから君だと分からなかった。"],
+["expect","予想する・期待する","I didn't expect it to be so cold.","ex(外を)+spect(見る)=待ち望む","🥶","こんなに寒いとは思わなかった。"],
+["compare","比較する","Let's compare the two nozzles.","comparison=比較","⚖️","2つのノズルを比べてみよう。"],
+["describe","説明する・描写する","Can you describe what happened?","de(下に)+scribe(書く)","🗣️","何があったか説明してくれる?"],
+["focus","集中する・焦点","Let's focus on the main issue.","フォーカス","🔍","本題に集中しよう。"],
+["rely","頼る","I rely on my labmates a lot.","reliable=信頼できる","🫂","研究室の仲間にはとても頼っている。"],
+["avoid","避ける","Try to avoid typos in the slides.","avoid の後ろは ~ing","🚫","スライドの誤字は避けるようにしよう。"],
+["prevent","防ぐ","The window prevents gas leakage.","prevent A from ~ing","🛡️","窓がガス漏れを防いでいる。"],
+["attempt","試み・試みる","This is our first attempt.","try のかしこまった言い方","🎲","これが私たちの最初の試みだ。"],
+["approach","取り組み方・近づく","We took a numerical approach.","アプローチ","🧭","私たちは数値計算的なアプローチをとった。"],
+["apply","応用する・申し込む","I applied for the scholarship.","application(アプリ)=「応用」されたもの","📝","奨学金に応募した。"],
+["affect","影響を与える","Pressure affects gas heating.","effect(効果)は名詞。affect は動詞","🌡️","圧力はガスの加熱に影響する。"],
+["adapt","適応する","It took me a while to adapt to life abroad.","adopt(採用する)と混同注意","🌏","海外生活に慣れるまでしばらくかかった。"],
+["admit","(しぶしぶ)認める","I admit I was wrong.","admission=入場許可","🙇","自分が間違っていたと認めるよ。"],
+["argue","主張する・言い争う","I'd argue that pressure is the key.","argument=議論・主張","🗨️","圧力こそが鍵だと主張したい。"],
+["claim","主張する","They claim the method is faster.","日本語の「クレーム(苦情)」の意味はない","📢","彼らはその手法のほうが速いと主張している。"],
+["confirm","確認する","Could you confirm the date?","con(しっかり)+firm(固める)","✅","日付を確認してもらえますか?"],
+["deny","否定する","He denied the rumor.","denial=否定","🙅","彼はそのうわさを否定した。"],
+["doubt","〜ではないと思う・疑う","I doubt it'll rain today.","doubt=「そうじゃないと思う」と覚える","🌂","今日は雨は降らないと思う。"],
+["estimate","見積もる","We estimated the pressure at about 18 kPa.","エスティメート(見積もり)","🧮","圧力は約18 kPaと見積もった。"],
+["identify","特定する","We identified the cause of the leak.","ID(identity)と同じ語源","🔎","漏れの原因を特定した。"],
+["imply","暗に示す","What are you implying?","implication=含意","😏","何が言いたいの?(何をほのめかしているの?)"],
+["interpret","解釈する","How do you interpret this peak?","interpreter=通訳者","🧐","このピークをどう解釈しますか?"],
+["investigate","調査する","We investigated the effect of geometry.","investigation=調査","🕵️","形状の影響を調べた。"],
+["observe","観察する","We observed a peak at 30 mg/s.","observation=観測","👀","30 mg/sでピークが見られた。"],
+["predict","予測する","The model predicts a higher thrust.","pre(前に)+dict(言う)","🔮","モデルはより高い推力を予測している。"],
+["prove","証明する・〜だと分かる","The idea proved useful.","proof=証拠","💯","そのアイデアは役に立つと分かった。"],
+["replace","取り替える","We replaced the nozzle.","re(再び)+place(置く)","🔄","ノズルを交換した。"],
+["respond","応答する","Thanks for responding so quickly.","response=反応・返答","📨","すぐに返事をくれてありがとう。"],
+["reveal","明らかにする","The simulation revealed a hot spot.","re(取り除く)+veil(ベール)","🎭","シミュレーションでホットスポットが明らかになった。"],
+["solve","解決する","We solved the problem together.","solution=解決策","🧩","一緒に問題を解決した。"],
+["vary","変わる・異なる","The results vary with flow rate.","various(さまざまな)、variety","🎚️","結果は流量によって変わる。"],
+["accept","受け入れる","I accepted the offer.","acceptance=受理","🤲","そのオファーを受けた。"],
+["acquire","習得する・獲得する","It takes time to acquire a language.","acquisition=習得・買収","📚","言語を身につけるには時間がかかる。"],
+["contribute","貢献する","Everyone contributed to the project.","contribution=貢献","🧱","全員がプロジェクトに貢献した。"],
+["concentrate","集中する","I can't concentrate when it's noisy.","コンセントレーション","🎧","うるさいと集中できない。"],
+["convince","納得させる","You've convinced me.","convincing=説得力のある","👍","納得したよ。"],
+["deserve","〜に値する","You deserve a break.","「それだけの価値がある」","☕","君には休憩をとる資格がある(休んでいいよ)。"],
+["emerge","現れる","A new problem emerged.","emergency=突然現れる事態=緊急事態","🆕","新たな問題が出てきた。"],
+["enhance","高める・強化する","Higher pressure enhances gas heating.","enhancement=強化","🔥","圧力が高いほどガスの加熱が強まる。"],
+["ensure","確実にする","Please ensure the valve is closed.","sure(確か)にする","🔒","バルブが閉まっていることを必ず確認してください。"],
+["establish","確立する","The method is well established.","establishment=設立","🏛️","その手法は十分に確立されている。"],
+["evaluate","評価する","We evaluated the thruster performance.","value(価値)を測る","📊","スラスタの性能を評価した。"],
+["expand","膨張する・拡大する","The gas expands through the nozzle.","expansion=膨張","🎈","ガスはノズルを通って膨張する。"],
+["extend","延長する","They extended the deadline.","extension=延長","📅","締め切りが延長された。"],
+["generate","生み出す","The antenna generates a magnetic field.","ジェネレーター(発電機)","🧲","アンテナが磁場を生み出す。"],
+["highlight","強調する","I want to highlight two points.","ハイライト","🖍️","2つの点を強調したい。"],
+["illustrate","(例や図で)説明する","This figure illustrates the setup.","イラスト","🖼️","この図は装置の構成を示している。"],
+["implement","実行する・実装する","We implemented the new feature.","インプリメント(実装)","💻","新しい機能を実装した。"],
+["justify","正当化する・根拠を示す","Can you justify this assumption?","just(正しい)にする","⚖️","この仮定の根拠を示せますか?"],
+["overcome","克服する","How did you overcome the problem?","over(越えて)+come","🧗","その問題をどうやって乗り越えたの?"],
+["participate","参加する","I participated in the workshop.","participant=参加者","🙋","ワークショップに参加した。"],
+["pursue","追い求める","I want to pursue a PhD.","pursuit=追求","🎓","博士号を目指したい。"],
+["regard","みなす","He is regarded as an expert.","regard A as B","🏅","彼は専門家とみなされている。"],
+["remind","思い出させる","Remind me to send the email.","リマインダー","⏰","メールを送るのを忘れないよう声をかけて。"],
+["resolve","解決する・決意する","We need to resolve this issue.","resolution=解像度・決意","🪢","この問題を解決する必要がある。"],
+["issue","問題・論点","Heat loss is a major issue.","「発行する」の意味もある","⚠️","壁面熱損失は大きな課題だ。"],
+["factor","要因","Pressure is a key factor.","ファクター","🔑","圧力は重要な要因だ。"],
+["feature","特徴","The main feature is its simplicity.","フィーチャー","✨","主な特徴はシンプルさだ。"],
+["aspect","側面","Let's look at another aspect.","a(〜へ)+spect(見る)=見え方","🎲","別の側面を見てみよう。"],
+["evidence","証拠・根拠","There's no evidence for that.","evident=明白な","🧾","それを裏付ける証拠はない。"],
+["purpose","目的","What's the purpose of this test?","on purpose=わざと","🎯","この試験の目的は何?"],
+["benefit","利益・恩恵","The benefit is lower cost.","bene(良い):ベネフィット","💰","利点はコストが低いことだ。"],
+["advantage","利点","One advantage is a long lifetime.","⇔ disadvantage","➕","利点の一つは寿命が長いことだ。"],
+["limitation","限界・制約","This model has some limitations.","limit=限度","🚧","このモデルにはいくつか限界がある。"],
+["range","範囲","The flow rate range is 5 to 50 mg/s.","レンジ","↔️","流量の範囲は5〜50 mg/sだ。"],
+["property","性質・特性","the thermal properties of argon","「所有物」の意味もある(プロパティ)","🧪","アルゴンの熱的性質"],
+["phenomenon","現象","This phenomenon is not well understood.","複数形は phenomena","🌀","この現象はよく分かっていない。"],
+["concept","概念","The concept is simple.","コンセプト","💭","コンセプトはシンプルだ。"],
+["context","文脈・背景","It depends on the context.","コンテクスト","🧩","文脈によるね。"],
+["opportunity","機会","This is a great opportunity.","chance より前向きでフォーマル","🚪","これは絶好の機会だ。"],
+["challenge","難題・課題","Low-power operation is a challenge.","日本語の「挑戦」より「難題」のニュアンス","⛰️","低電力での運転は難題だ。"],
+["perspective","視点","From a different perspective, it makes sense.","per(通して)+spect(見る)","🔭","別の視点から見れば、それは筋が通っている。"],
+["consequence","結果・影響","Think about the consequences.","as a consequence=結果として","🌊","結果(どうなるか)をよく考えて。"],
+["attitude","態度・考え方","She has a positive attitude.","アティチュード","😊","彼女は前向きな姿勢の持ち主だ。"],
+["behavior","振る舞い・挙動","The plasma behavior changes at high pressure.","behave=振る舞う","🌀","高圧ではプラズマの挙動が変わる。"],
+["efficiency","効率","Thruster efficiency is still low.","efficient=効率的な","⚙️","推進効率はまだ低い。"],
+["accuracy","正確さ","We need to improve the accuracy.","accurate=正確な","🎯","精度を上げる必要がある。"],
+["significant","重要な・大幅な","We saw a significant increase in thrust.","sign(しるし)が付くほど重要","📈","推力の大幅な増加が見られた。"],
+["obvious","明らかな","The answer is obvious.","obviously=明らかに","💡","答えは明らかだ。"],
+["essential","不可欠な","Practice is essential.","essence(本質)","🔑","練習は欠かせない。"],
+["relevant","関連のある","That's not relevant here.","⇔ irrelevant","🔗","それはここでは関係ない。"],
+["appropriate","適切な","Is this an appropriate method?","⇔ inappropriate","👔","これは適切な方法だろうか?"],
+["sufficient","十分な","The power is not sufficient.","⇔ insufficient","🔋","電力が足りない。"],
+["consistent","一貫した・整合する","The results are consistent.","consistency=一貫性","🧷","結果は一貫している。"],
+["potential","可能性・潜在的な","This idea has great potential.","ポテンシャル","🌱","このアイデアには大きな可能性がある。"],
+["specific","具体的な・特定の","Can you be more specific?","specifically=具体的には","📌","もう少し具体的に言ってもらえますか?"],
+["typical","典型的な","This is a typical example.","type(型)にはまった","📋","これは典型的な例だ。"],
+["entire","全体の","I spent the entire day in the lab.","entirely=完全に","🗓️","丸一日研究室で過ごした。"],
+["previous","以前の","Previous studies used higher power.","pre(前に)","⏪","先行研究ではより高い電力が使われた。"],
+["available","利用できる・手が空いている","Are you available tomorrow?","人に使うと「都合がつく」","🙆","明日は空いてる?"],
+["familiar","よく知っている","I'm familiar with Python.","family と同語源=身近な","🐍","Pythonには慣れている。"],
+["capable","能力がある","She's capable of leading the team.","capability=能力","💪","彼女にはチームを率いる力がある。"],
+["aware","気づいている","I wasn't aware of the problem.","awareness=意識","😮","その問題には気づいていなかった。"],
+["likely","〜しそうな","It's likely to rain.","⇔ unlikely","🌧️","雨が降りそうだ。"],
+["complex","複雑な","The physics is quite complex.","「劣等感」の意味は inferiority complex","🕸️","その物理はかなり複雑だ。"],
+["constant","一定の","at a constant pressure","定数=constant","➖","一定の圧力で"],
+["stable","安定した","We achieved stable operation.","stability=安定性","🧘","安定した運転を達成した。"],
+["practical","実用的な","We need a practical solution.","practice(実践)","🧰","実用的な解決策が必要だ。"],
+["reasonable","妥当な・手頃な","That sounds reasonable.","reason(理屈)に合う","👌","それは妥当だね。"],
+["relatively","比較的","The pressure is relatively low.","relative=相対的な","↕️","圧力は比較的低い。"],
+["approximately","およそ","The gas reaches approximately 3500 K.","roughly より改まった言い方","≈","ガスはおよそ3500 Kに達する。"],
+["primarily","主に","This is primarily due to wall loss.","primary=第一の","🥇","これは主に壁面損失によるものだ。"],
+["particularly","特に","I particularly like this idea.","particular=特定の","⭐","このアイデアが特に気に入っている。"],
+["gradually","徐々に","The value gradually decreases.","grade(段階)を踏んで","🐢","値は徐々に減少する。"],
+["essentially","要するに・本質的に","Essentially, it's a plasma heater.","essence(本質)","🔥","要するに、それはプラズマヒーターだ。"],
+["hardly","ほとんど〜ない","I could hardly hear you.","hard(一生懸命)とは別物","🔇","ほとんど聞こえなかった。"],
+["otherwise","さもないと・それ以外は","Hurry, otherwise you'll miss the train.","other+wise(方法)","🚆","急いで、さもないと電車に乗り遅れるよ。"],
+["whereas","〜である一方","A is fast, whereas B is stable.","while より書き言葉的","🔀","Aは速い一方、Bは安定している。"],
+["furthermore","さらに","Furthermore, it's cheaper.","further=さらに先へ","➕","さらに、そのほうが安い。"],
+["despite","〜にもかかわらず","Despite the noise, we got clean data.","despite of とは言わない","📡","ノイズがあったにもかかわらず、きれいなデータが取れた。"]],"daily":[["figure out","理解する・解決策を見つける","I can't figure out how this works.","","🧩","これがどう動くのか分からない。"],
+["come up with","(案などを)思いつく","She came up with a great idea.","","💡","彼女はすごいアイデアを思いついた。"],
+["run into","偶然会う・(問題に)ぶつかる","I ran into an old friend at the station.","","🚉","駅で昔の友達に偶然会った。"],
+["put off","先延ばしにする","Let's put off the meeting until Friday.","","📆","会議は金曜まで延期しよう。"],
+["look forward to ~","〜を楽しみにする","I'm looking forward to the trip.","","✈️","旅行を楽しみにしている。"],
+["catch up","近況を話す・追いつく","Let's grab coffee and catch up.","","☕","コーヒーでも飲みながら近況を話そう。"],
+["get along with","〜と仲良くやる","I get along well with my labmates.","","🤝","研究室の仲間とはうまくやっている。"],
+["hang out","ぶらぶら過ごす・遊ぶ","We usually hang out on weekends.","","🎮","週末はたいてい一緒に遊んでいる。"],
+["end up ~ing","結局〜することになる","We ended up staying until midnight.","","🌙","結局、夜中まで居続けることになった。"],
+["turn down","断る","He turned down the job offer.","","🙅","彼はその仕事のオファーを断った。"],
+["make it","間に合う・都合がつく","Sorry, I can't make it tonight.","","⏱️","ごめん、今夜は行けないんだ。"],
+["work out","うまくいく","Don't worry, it'll work out.","","👌","心配しないで、うまくいくよ。"],
+["give it a shot","試しにやってみる","I've never tried it, but I'll give it a shot.","","🎯","やったことないけど、試しにやってみるよ。"],
+["no big deal","大したことない","Don't apologize, it's no big deal.","","🤷","謝らないで、大したことじゃないよ。"],
+["be into ~","〜にハマっている","I'm really into hiking these days.","","🥾","最近ハイキングにハマっている。"],
+["It depends.","場合による","Coffee or tea? It depends.","","⚖️","コーヒーか紅茶か?場合によるね。"],
+["That makes sense.","なるほど、納得","Oh, that makes sense now.","","💡","ああ、それで納得した。"],
+["Fair enough.","それはもっともだ","You're tired? Fair enough, let's go home.","","🏠","疲れた?それもそうだね、帰ろう。"],
+["to be honest","正直に言うと","To be honest, I didn't enjoy the movie.","","😅","正直、その映画は楽しめなかった。"],
+["by the way","ところで","By the way, did you finish the report?","","↪️","ところで、レポートは終わった?"],
+["I was wondering if ~","〜していただけないかと思いまして","I was wondering if you could help me.","","🙏","手伝っていただけないかと思いまして。"],
+["Would you mind ~ing?","〜していただけますか","Would you mind closing the window?","","🪟","窓を閉めていただけますか?"],
+["It's up to you.","あなた次第だよ","Pizza or pasta? It's up to you.","","🍕","ピザかパスタか?君が決めていいよ。"],
+["I'll pass.","遠慮しておく","Thanks, but I'll pass this time.","","✋","ありがとう、でも今回はやめておくよ。"],
+["on second thought","やっぱり(考え直して)","On second thought, I'll have the fish.","","🐟","やっぱり魚にします。"],
+["Sounds good.","いいね・了解","Lunch at noon? Sounds good.","","👍","お昼は12時?いいね。"],
+["keep in touch","連絡を取り合う","Let's keep in touch after graduation.","","📱","卒業しても連絡を取り合おう。"],
+["be running late","遅れている","Sorry, I'm running a bit late.","","🏃","ごめん、少し遅れてる。"],
+["get the hang of","コツをつかむ","You'll get the hang of it soon.","","🚲","すぐにコツがつかめるよ。"],
+["out of the blue","突然・出し抜けに","He called me out of the blue.","","📞","彼から突然電話がかかってきた。"],
+["call it a day","今日はここまでにする","It's late. Let's call it a day.","","🌇","遅くなったね。今日はここまでにしよう。"],
+["under the weather","体調がすぐれない","I'm feeling a bit under the weather.","","🤒","ちょっと体調がすぐれない。"],
+["a piece of cake","楽勝","The exam was a piece of cake.","","🍰","試験は楽勝だった。"],
+["take it easy","無理しない・のんびりする","Take it easy this weekend.","","🛋️","今週末はのんびりしてね。"],
+["grab a bite","軽く食べる","Want to grab a bite after class?","","🍔","授業のあと軽く何か食べない?"],
+["sleep on it","一晩考える","Let me sleep on it.","","😴","一晩考えさせて。"],
+["get back to you","折り返し連絡する","I'll get back to you tomorrow.","","📩","明日折り返し連絡します。"],
+["kind of","ちょっと・なんとなく","It's kind of hard to explain.","","🤏","ちょっと説明しにくいんだよね。"],
+["I see what you mean.","言いたいことは分かる","I see what you mean, but I'm not convinced.","","🤔","言いたいことは分かるけど、納得はしていない。"],
+["That's a good point.","いい指摘だね","That's a good point. I hadn't thought of that.","","👆","いい指摘だね。それは考えていなかった。"],
+["bring up","(話題を)持ち出す","She brought up an interesting question.","","🙋","彼女が面白い質問を持ち出した。"],
+["go over","見直す・ざっと確認する","Let's go over the plan once more.","","📝","もう一度計画を見直そう。"],
+["Hold on.","ちょっと待って","Hold on, let me check.","","✋","ちょっと待って、確認する。"],
+["I'm good.","大丈夫です(遠慮)","More coffee? I'm good, thanks.","","☕","コーヒーのおかわりは?大丈夫です、ありがとう。"],
+["What have you been up to?","最近どうしてた?","Long time no see! What have you been up to?","","👋","久しぶり!最近どうしてた?"],
+["make up my mind","決心する","I can't make up my mind.","","🤷","決められないんだ。"],
+["It slipped my mind.","うっかり忘れていた","Sorry, it completely slipped my mind.","","🫠","ごめん、すっかり忘れてた。"],
+["I'm not a big fan of ~","〜はあまり好きじゃない","I'm not a big fan of spicy food.","","🌶️","辛い食べ物はあまり得意じゃない。"],
+["Same here.","私も同じ","\"I'm starving.\" \"Same here.\"","","🙋","「お腹ぺこぺこ」「私も」"],
+["Let me think.","ちょっと考えさせて","Hmm, let me think.","","🤔","うーん、ちょっと考えさせて。"],
+["I'm on my way.","今向かってる","I'm on my way. See you in ten minutes.","on the way(途中で)と混同注意","🚶","今向かってる。10分後に会おう。"],
+["Make yourself at home.","くつろいでね","Come in and make yourself at home.","家に招いたときの決まり文句","🏡","どうぞ入って、くつろいでね。"],
+["Let me know if ~","〜なら教えてね","Let me know if you need anything.","メールの締めにも万能","📩","何か必要なら教えてね。"],
+["I'm afraid ~","あいにく〜です","I'm afraid I can't join you tonight.","悪い知らせをやわらげる前置き","😔","あいにく今夜はご一緒できません。"],
+["Not really.","そうでもない","\"Are you busy?\" \"Not really.\"","No より角が立たない","🙂","「忙しい?」「そうでもないよ」"],
+["I guess so.","たぶんね・そうかもね","\"Is it going to rain?\" \"I guess so.\"","guess=推測する","🤷","「雨降るかな?」「たぶんね」"],
+["No worries.","気にしないで・どういたしまして","\"Sorry I'm late.\" \"No worries.\"","No problem. のカジュアル版","😌","「遅れてごめん」「気にしないで」"],
+["That's too bad.","それは残念","You missed the party? That's too bad.","同情を示す定番","😢","パーティーに行けなかったの?それは残念。"],
+["Good for you!","よかったね!","You got the job? Good for you!","相手の成功を祝う","🎉","仕事決まったの?よかったね!"],
+["What do you mean?","どういう意味?","What do you mean by \"later\"?","聞き返しの基本","❓","「あとで」ってどういう意味?"],
+["How come ~?","なんで〜なの?","How come you're still here?","Why よりくだけた言い方。語順は肯定文のまま","🤨","なんでまだここにいるの?"],
+["I'm not sure, but ~","よく分からないけど〜","I'm not sure, but I think it's on Friday.","断定を避けるクッション","🤔","よく分からないけど、たしか金曜だと思う。"],
+["If you ask me,","私に言わせれば","If you ask me, the old design was better.","控えめに意見を言う前置き","🗣️","私に言わせれば、前の設計のほうが良かった。"],
+["Speaking of ~,","〜と言えば","Speaking of food, have you tried that new ramen shop?","話題を自然につなぐ","🍜","食べ物と言えば、あの新しいラーメン屋行った?"],
+["Anyway,","まあとにかく・それはさておき","Anyway, let's get back to work.","話を戻す・切り上げる","↩️","まあとにかく、仕事に戻ろう。"],
+["Actually,","実は・実際には","Actually, I've never been to Kyoto.","相手の予想と違うことを言う合図","☝️","実は京都には行ったことがないんだ。"],
+["You know what?","ねえ聞いて・あのさ","You know what? I'm going to quit coffee.","話を切り出す合図","📣","ねえ聞いて、コーヒーやめることにした。"],
+["It's not that ~","〜というわけじゃない","It's not that I don't like it. I'm just tired.","部分否定でやわらかく","🙅","嫌いってわけじゃないんだ。ただ疲れてるだけ。"],
+["I'd rather ~","むしろ〜したい","I'd rather stay home tonight.","would rather の短縮","🛋️","今夜はむしろ家にいたいな。"],
+["Do you happen to know ~?","ひょっとして〜をご存じですか","Do you happen to know where the station is?","happen to=たまたま。丁寧な質問に","🗺️","ひょっとして駅がどこかご存じですか?"],
+["It's on me.","私のおごりだよ","Put your wallet away. It's on me.","on me=私の負担で","💳","財布しまって。私のおごりだよ。"],
+["I can't help ~ing","〜せずにはいられない","I can't help laughing at that video.","help=避ける","😂","あの動画、笑わずにはいられない。"],
+["get used to","〜に慣れる","I'm getting used to the cold weather.","to のあとは名詞か ~ing","🧣","寒さに慣れてきた。"],
+["run out of","〜を切らす・使い果たす","We've run out of milk.","out of=〜がなくなって","🥛","牛乳を切らしちゃった。"],
+["look into","調べる","I'll look into it and let you know.","中を(into)のぞく","🔍","調べて連絡するね。"],
+["set up","準備する・設定する","Can you help me set up the projector?","セットアップ","📽️","プロジェクターの準備を手伝ってくれる?"],
+["show up","現れる・顔を出す","He didn't show up to the meeting.","人が「来る」のカジュアル表現","🚪","彼は会議に来なかった。"],
+["pick up","拾う・迎えに行く・身につける","I'll pick you up at the station.","「なんとなく覚える」の意味も","🚗","駅まで迎えに行くね。"],
+["drop by","ちょっと立ち寄る","Feel free to drop by my office.","stop by も同じ意味","🚶","気軽に私の部屋に寄ってね。"],
+["fill in","記入する・代わりを務める","Please fill in this form.","fill in for ~=〜の代理をする","📝","この用紙に記入してください。"],
+["back up","裏付ける・支持する","Can you back up that claim with data?","バックアップ","📊","その主張をデータで裏付けられる?"],
+["point out","指摘する","Thanks for pointing that out.","指(point)で示す","👉","指摘してくれてありがとう。"],
+["carry out","実行する","We carried out the experiment last week.","実験・調査とセットでよく使う","🧪","先週その実験を行った。"],
+["come across","偶然見つける","I came across an interesting paper.","across=横切って出くわす","📄","面白い論文を偶然見つけた。"],
+["keep up with","〜についていく","It's hard to keep up with the latest research.","catch up は「追いつく」","🏃","最新の研究についていくのは大変だ。"],
+["take part in","〜に参加する","I took part in a hackathon.","participate in の口語版","🙋","ハッカソンに参加した。"],
+["make sense of","〜を理解する","I couldn't make sense of the results.","That makes sense. の仲間","🧠","結果の意味が理解できなかった。"],
+["have a point","一理ある","You have a point there.","That's a good point. と並ぶ定番","👆","それは一理あるね。"],
+["take ~ into account","〜を考慮に入れる","We need to take wall heating into account.","consider の言い換え","🧮","壁面加熱を考慮に入れる必要がある。"],
+["in the long run","長い目で見れば","It'll save time in the long run.","⇔ in the short run","🛤️","長い目で見れば時間の節約になる。"]],"vivid":[["overwhelmed","圧倒された・手一杯の","I feel overwhelmed by all the deadlines.","","😵","締め切りが多すぎて手一杯だ。"],
+["thrilled","大喜びの","I was thrilled to hear the news.","","🤩","その知らせを聞いて大喜びした。"],
+["exhausted","へとへとの","I'm exhausted after the experiment.","","😩","実験のあとでへとへとだ。"],
+["hilarious","めちゃくちゃ面白い","The movie was hilarious.","","🤣","その映画はめちゃくちゃ面白かった。"],
+["awkward","気まずい・ぎこちない","There was an awkward silence.","","😬","気まずい沈黙が流れた。"],
+["annoying","イライラさせる","The noise is really annoying.","","😤","その音、本当にイライラする。"],
+["impressive","見事な","Your results are impressive.","","👏","君の結果は見事だね。"],
+["tricky","厄介な・コツがいる","This part is a bit tricky.","","🪤","ここはちょっと厄介なんだ。"],
+["straightforward","単純明快な","The process is fairly straightforward.","","➡️","手順はかなり単純明快だ。"],
+["reluctant","気が進まない","He was reluctant to share his data.","","😒","彼はデータを共有するのに気が進まなかった。"],
+["eager","熱心な・〜したがっている","She's eager to start the project.","","🙌","彼女はプロジェクトを早く始めたがっている。"],
+["frustrated","もどかしい・イライラした","I got frustrated with the slow computer.","","😣","遅いパソコンにイライラした。"],
+["relieved","ほっとした","I was relieved when the exam was over.","","😮‍💨","試験が終わってほっとした。"],
+["grateful","感謝している","I'm grateful for your help.","","🙏","助けてくれて感謝しています。"],
+["curious","好奇心がある・知りたい","I'm curious about how it works.","","🧐","それがどう動くのか知りたい。"],
+["skeptical","懐疑的な","I'm a bit skeptical of that claim.","","🤨","その主張には少し懐疑的だ。"],
+["cozy","居心地のいい","This café is really cozy.","","☕","このカフェ、すごく居心地がいい。"],
+["spontaneous","思いつきの・即興の","We took a spontaneous trip to Kyoto.","","🚄","思いつきで京都に旅行した。"],
+["hesitate","ためらう","Don't hesitate to ask.","","🙋","遠慮なく聞いてね。"],
+["struggle","苦労する","I struggled to finish on time.","","😓","時間内に終えるのに苦労した。"],
+["appreciate","ありがたく思う","I really appreciate it.","","🙏","本当にありがとう。"],
+["encourage","励ます・後押しする","My advisor encouraged me to apply.","","📣","指導教員が応募を後押ししてくれた。"],
+["manage to","なんとか〜する","I managed to catch the last train.","","🚃","なんとか終電に間に合った。"],
+["tend to","〜しがちだ","I tend to stay up late.","","🌙","つい夜更かししがちだ。"],
+["deal with","対処する","How do you deal with stress?","","🧘","ストレスにはどう対処してる?"],
+["cope with","(困難を)乗り切る","It's hard to cope with jet lag.","","🛫","時差ぼけを乗り切るのは大変だ。"],
+["clarify","明確にする","Could you clarify what you mean?","","🔍","どういう意味か明確にしていただけますか?"],
+["emphasize","強調する","I want to emphasize this point.","","❗","この点を強調したい。"],
+["grasp","把握する","It took me a while to grasp the idea.","","✊","その考えを理解するのに時間がかかった。"],
+["anticipate","予期する","We didn't anticipate this problem.","","🔮","この問題は予想していなかった。"],
+["overlook","見落とす","It's easy to overlook small errors.","","🙈","小さな誤りは見落としやすい。"],
+["genuinely","心から・本当に","I'm genuinely interested in your work.","","💯","あなたの研究に心から興味があります。"],
+["eventually","最終的に・結局","Eventually, everything worked out.","","🏁","最終的にはすべてうまくいった。"],
+["apparently","どうやら〜らしい","Apparently, the store is closed today.","","🤷","どうやら今日は店が閉まっているらしい。"],
+["definitely","間違いなく","I'll definitely come.","","✅","絶対に行くよ。"],
+["slightly","わずかに","The results differ slightly.","","🤏","結果はわずかに異なる。"],
+["roughly","おおよそ","It takes roughly two hours.","","≈","だいたい2時間かかる。"],
+["meanwhile","その間に・一方で","Meanwhile, I'll prepare the slides.","","⏳","その間にスライドを準備しておくね。"],
+["nonetheless","それにもかかわらず","It was risky; nonetheless, we tried.","","🎲","危険だったが、それでも挑戦した。"],
+["ambitious","野心的な","That's an ambitious plan.","","🚀","それは野心的な計画だね。"],
+["reliable","信頼できる","He's a reliable colleague.","","🛡️","彼は頼れる同僚だ。"],
+["versatile","多才な・用途の広い","This tool is really versatile.","","🔧","この道具は本当に用途が広い。"],
+["subtle","微妙な・繊細な","There's a subtle difference.","","🎨","微妙な違いがある。"],
+["vague","曖昧な","His answer was rather vague.","","🌫️","彼の答えはかなり曖昧だった。"],
+["crucial","極めて重要な","Timing is crucial.","","🔑","タイミングが極めて重要だ。"],
+["inevitable","避けられない","Some delay is inevitable.","","⌛","多少の遅れは避けられない。"],
+["feasible","実現可能な","Is this plan feasible?","","🛠️","この計画は実現可能?"],
+["compelling","説得力のある","She made a compelling argument.","","🧲","彼女は説得力のある主張をした。"],
+["thorough","徹底的な","Thanks for the thorough review.","","🔬","丁寧なレビューをありがとう。"],
+["bother","悩ませる・わざわざ〜する","Sorry to bother you.","","🙇","お邪魔してすみません。"]],"present":[["Let me walk you through ~","〜を順を追って説明します","Let me walk you through the setup.","","🚶","装置の構成を順を追って説明します。"],
+["As you can see in this figure,","この図から分かるように","As you can see in this figure, the peak shifts.","","📊","この図から分かるように、ピークが移動しています。"],
+["This suggests that ~","これは〜を示唆している","This suggests that pressure plays a key role.","","💡","これは圧力が重要な役割を果たしていることを示唆しています。"],
+["This is consistent with ~","〜と整合する","This is consistent with previous studies.","","🧷","これは先行研究と整合します。"],
+["In contrast,","対照的に","In contrast, the larger nozzle shows no peak.","","🔀","対照的に、大きいノズルではピークが見られません。"],
+["To put it simply,","簡単に言うと","To put it simply, smaller is better here.","","👌","簡単に言えば、ここでは小さいほうが良いということです。"],
+["The key takeaway is ~","一番伝えたいポイントは〜","The key takeaway is that heat loss dominates.","","🔑","一番のポイントは、熱損失が支配的だということです。"],
+["It's worth noting that ~","〜は注目に値する","It's worth noting that the trend reverses.","","📌","傾向が逆転している点は注目に値します。"],
+["This raises the question of ~","〜という疑問が生じる","This raises the question of why the peak appears.","","❓","なぜピークが現れるのか、という疑問が生じます。"],
+["We attribute this to ~","これは〜によるものと考えている","We attribute this to the reduced specific power.","","🔗","これは比電力の低下によるものと考えています。"],
+["One possible explanation is ~","考えられる説明の一つは〜","One possible explanation is wall heating.","","🧠","考えられる説明の一つは壁面加熱です。"],
+["That's beyond the scope of this study.","それは本研究の範囲外です","That's beyond the scope of this study, but it's a good idea.","","🚧","それは本研究の範囲外ですが、良いアイデアですね。"],
+["That's a great question.","いい質問ですね","That's a great question. Let me think.","","🙌","いい質問ですね。少し考えさせてください。"],
+["If I understand your question correctly,","ご質問の意図が正しければ","If I understand your question correctly, you're asking about the pressure.","","👂","ご質問の意図が正しければ、圧力についてのご質問ですね。"],
+["Could you elaborate on that?","詳しく説明していただけますか","Could you elaborate on that a bit?","","🔍","もう少し詳しく説明していただけますか?"],
+["We're currently looking into it.","現在調査中です","We're currently looking into it.","","🕵️","現在調査中です。"],
+["To the best of our knowledge,","我々の知る限り","To the best of our knowledge, this is the first such study.","","📚","我々の知る限り、これはこの種の研究として初めてです。"],
+["In other words,","言い換えると","In other words, the throat sets the pressure.","","🔁","言い換えると、スロートが圧力を決めるということです。"],
+["On the other hand,","一方で","On the other hand, heat loss increases.","","⚖️","一方で、熱損失は増加します。"],
+["As mentioned earlier,","先ほど述べたように","As mentioned earlier, the flow is choked.","","⏪","先ほど述べたように、流れはチョークしています。"],
+["Moving on to ~","〜に移ります","Moving on to the results.","","➡️","結果に移ります。"],
+["Let me briefly summarize.","簡単にまとめます","Let me briefly summarize the main points.","","📝","主なポイントを簡単にまとめます。"],
+["This leads us to ~","これにより〜へとつながる","This leads us to our main question.","","🧭","これにより、本研究の主な問いへとつながります。"],
+["a trade-off between A and B","AとBのトレードオフ","There is a trade-off between heating and stability.","","⚖️","加熱と安定性のあいだにはトレードオフがあります。"],
+["play a key role in ~","〜で重要な役割を果たす","Pressure plays a key role in gas heating.","","🔑","圧力はガスの加熱で重要な役割を果たします。"],
+["shed light on ~","〜を明らかにする","These results shed light on the mechanism.","","🔦","これらの結果はメカニズムを明らかにします。"],
+["account for ~","〜を占める・説明する","Wall loss accounts for 90% of the input power.","","🥧","壁面損失が入力電力の90%を占めます。"],
+["in good agreement with ~","〜とよく一致して","The model is in good agreement with the data.","","🤝","モデルはデータとよく一致しています。"],
+["on the order of ~","〜のオーダー(程度)","The pressure is on the order of 10 kPa.","","🔢","圧力は10 kPa程度です。"],
+["a rough estimate","大まかな見積もり","This is just a rough estimate.","","🧮","これは大まかな見積もりにすぎません。"],
+["We plan to ~ in future work.","今後〜する予定です","We plan to test other nozzles in future work.","","🔜","今後、ほかのノズルも試験する予定です。"],
+["Our findings indicate that ~","我々の結果は〜を示している","Our findings indicate that geometry matters.","","📈","我々の結果は形状が重要であることを示しています。"],
+["It remains unclear whether ~","〜かどうかはまだ分かっていない","It remains unclear whether this holds at higher power.","","❔","より高い電力でも成り立つかどうかはまだ分かっていません。"],
+["I'm afraid I don't have the data on hand.","あいにく手元にデータがありません","I'm afraid I don't have the data on hand.","","🗂️","あいにく手元にデータがありません。"],
+["Let me rephrase that.","言い直させてください","Sorry, let me rephrase that.","","🔄","すみません、言い直させてください。"],
+["I'd appreciate any feedback.","ご意見いただけると幸いです","I'd appreciate any feedback on this approach.","","🗳️","この手法についてご意見をいただけると幸いです。"],
+["compared with ~","〜と比べて","Compared with the cold flow, thrust increased by 68%.","","⚖️","コールドフローと比べて、推力は68%増加しました。"],
+["a significant increase in ~","〜の大幅な増加","We observed a significant increase in thrust.","","📈","推力の大幅な増加が見られました。"],
+["Thank you for your attention.","ご清聴ありがとうございました","That's all. Thank you for your attention.","","🙇","以上です。ご清聴ありがとうございました。"],
+["Does that answer your question?","お答えになっていますか","Does that answer your question?","","❓","お答えになっていますでしょうか?"]],"ngsl":[["recommend","勧める","Can you recommend a good restaurant?","recommendation=推薦","👍","いいレストランを教えてくれる?"],
+["handle","対処する・扱う","I can handle it myself.","ハンドル(取っ手)=手で扱う","🙌","自分で何とかできるよ。"],
+["stress","強調する・ストレス","I want to stress that this is preliminary.","「強調する」の意味が重要","❗","これは予備的な結果だと強調しておきたい。"],
+["conduct","(実験・調査を)行う","We conducted a survey.","conductor=指揮者","🧪","アンケート調査を行った。"],
+["appeal","魅力がある・訴える","The idea really appeals to me.","appeal to ~=〜の心に響く","💘","そのアイデアにはすごく惹かれる。"],
+["trust","信頼する","I trust your judgment.","トラスト","🤝","あなたの判断を信頼しています。"],
+["fair","公平な・まあまあの","That's not fair!","fair enough=もっともだ","⚖️","そんなのずるいよ!"],
+["responsible","責任がある・原因である","Who's responsible for this project?","be responsible for ~","🧑‍💼","このプロジェクトの責任者は誰?"],
+["negative","否定的な・負の","Don't be so negative.","⇔ positive","👎","そんなに後ろ向きにならないで。"],
+["alternative","代わりの手段","Is there an alternative?","alter(他の)","🔀","ほかに方法はある?"],
+["progress","進歩・進み具合","How's your progress on the paper?","プログレス","🚧","論文の進み具合はどう?"],
+["reply","返事をする","Sorry for the late reply.","メール冒頭の定番","📧","返信が遅くなってすみません。"],
+["overall","全体的に","Overall, the trip was great.","over+all","🌐","全体的には、いい旅行だった。"],
+["intend","〜するつもりである","I intend to finish it by Friday.","intention=意図","🗓️","金曜までに終わらせるつもりだ。"],
+["regular","定期的な・普通の","I try to get regular exercise.","regularly=定期的に","🔁","定期的に運動するようにしている。"],
+["apart","離れて・別にして","Apart from that, everything is fine.","apart from ~=〜を除けば","↔️","それ以外は順調だよ。"],
+["suit","似合う・都合がいい","Does Monday suit you?","スーツは「ひとそろい」","👔","月曜で都合はいい?"],
+["decline","断る・減少する","He politely declined the invitation.","丁寧に「断る」","🙅","彼は招待を丁寧に断った。"],
+["launch","打ち上げる・開始する","They launched a new app.","ロケットの打ち上げ","🚀","彼らは新しいアプリを公開した。"],
+["warn","警告する","I warned you!","warning=警告","⚠️","だから言ったでしょ!"],
+["favor","頼みごと・好意","Can I ask you a favor?","do me a favor=お願いがある","🙏","ちょっとお願いしてもいい?"],
+["spot","見つける・場所","Can you spot the mistake?","スポット","👁️","間違いを見つけられる?"],
+["excite","わくわくさせる","I'm so excited about the trip!","excited(人)と exciting(物事)","🤩","旅行がすごく楽しみ!"],
+["satisfy","満足させる","I'm not satisfied with the result.","satisfaction=満足","😐","その結果には満足していない。"],
+["expert","専門家","She's an expert in plasma physics.","エキスパート","🧑‍🔬","彼女はプラズマ物理の専門家だ。"],
+["procedure","手順","Please follow the safety procedure.","proceed(進む)","📋","安全手順に従ってください。"],
+["select","選ぶ","Select the best option.","セレクト","☑️","一番いい選択肢を選んで。"],
+["extent","程度・範囲","To some extent, I agree.","to some extent=ある程度","📏","ある程度は賛成だ。"],
+["fully","完全に・十分に","I fully understand.","full(満ちた)","💯","十分に理解しています。"],
+["contrast","対照・対比","In contrast to last year, sales rose.","コントラスト","🌗","昨年とは対照的に、売上は伸びた。"],
+["reality","現実","The reality is different.","in reality=実際は","🌍","現実は違う。"],
+["conflict","対立・衝突","There's a conflict between the two schedules.","schedule conflict=予定の重複","⚔️","2つの予定がかぶっている。"],
+["crowd","群衆・混み合う","The station was crowded.","crowded=混雑した","👥","駅は混んでいた。"],
+["shift","移す・変化","There's been a shift in public opinion.","シフト","↪️","世論に変化があった。"],
+["spread","広がる・広げる","The news spread quickly.","スプレッド","🌬️","その知らせはすぐに広まった。"],
+["scale","規模","on a large scale","スケール","📐","大規模に"],
+["refuse","拒む","He refused to answer.","refusal=拒否","✋","彼は答えるのを拒んだ。"],
+["survive","生き延びる・乗り切る","I barely survived the week.","サバイバル","🛟","なんとか今週を乗り切った。"],
+["background","経歴・背景","What's your background?","バックグラウンド","🎓","どんな経歴をお持ちですか?"],
+["technique","技術・手法","It's a common technique.","テクニック","🛠️","よくある手法だ。"],
+["circumstance","状況・事情","Under the circumstances, it's fine.","under no circumstances=決して〜ない","🌦️","この状況なら、それで構わない。"],
+["reaction","反応","What was his reaction?","react=反応する","😮","彼の反応はどうだった?"],
+["failure","失敗","Failure is part of learning.","fail=失敗する","💥","失敗は学びの一部だ。"],
+["schedule","予定・予定を組む","Let's schedule a meeting.","スケジュール","📅","打ち合わせの予定を組もう。"],
+["adopt","採用する・養子にする","We adopted a new method.","adapt(適応する)と区別","✅","新しい手法を採用した。"],
+["combine","組み合わせる","Let's combine our ideas.","コンビネーション","🧬","お互いのアイデアを組み合わせよう。"],
+["waste","浪費する・無駄","Don't waste your time.","a waste of time=時間の無駄","🗑️","時間を無駄にしないで。"],
+["colleague","同僚","A colleague of mine told me about it.","coworker とほぼ同じ","🧑‍🤝‍🧑","同僚が教えてくれた。"],
+["equal","等しい","All participants were treated equally.","equally=等しく","🟰","参加者は全員平等に扱われた。"],
+["expression","表現・表情","That's a useful expression.","express=表現する","💬","それは便利な表現だね。"],
+["extremely","極めて","It's extremely hot today.","extreme=極端な","🔥","今日は極めて暑い。"],
+["duty","義務・職務","I'm on duty tonight.","on duty=勤務中","🫡","今夜は当番だ。"],
+["strength","強み・力","What are your strengths?","strong の名詞","💪","あなたの強みは何ですか?"],
+["arrange","手配する・並べる","I'll arrange a meeting.","アレンジ","🗂️","打ち合わせを手配します。"],
+["unfortunately","残念ながら","Unfortunately, it didn't work.","⇔ fortunately","😞","残念ながら、うまくいかなかった。"],
+["brief","短い・簡潔な","Let me give you a brief overview.","briefly=手短に","⏱️","簡単に概要を説明します。"],
+["initial","最初の","Our initial results look good.","initially=最初は","🌱","初期の結果は良好だ。"],
+["pleasure","喜び","It's a pleasure to meet you.","My pleasure.=どういたしまして","😊","お会いできて光栄です。"],
+["critical","重大な・批判的な","This is a critical step.","critic=批評家","🚨","これは重大なステップだ。"],
+["gather","集める・集まる","We gathered a lot of data.","ギャザー","🧺","たくさんのデータを集めた。"],
+["mostly","大部分は","The audience was mostly students.","most(ほとんど)","🎓","聴衆は大半が学生だった。"],
+["promote","促進する・昇進させる","She was promoted to manager.","プロモーション","📣","彼女はマネージャーに昇進した。"],
+["currently","現在","I'm currently working on my thesis.","current=現在の","⏳","今は論文に取り組んでいる。"],
+["attract","引きつける","The talk attracted a big audience.","attractive=魅力的な","🧲","その講演には大勢が集まった。"],
+["engage","関わる・従事する","Students were actively engaged.","engaged=婚約した","🙋","学生たちは積極的に参加していた。"],
+["settle","落ち着く・解決する","Let's settle this now.","settle down=落ち着く","🤝","この件は今決着をつけよう。"],
+["delay","遅れ・遅らせる","Sorry for the delay.","ディレイ","⏳","遅くなってすみません。"],
+["commit","全力を注ぐ・犯す","I'm fully committed to this project.","commitment=献身・約束","🔒","このプロジェクトに全力を注いでいる。"],
+["broad","幅広い","He has broad interests.","⇔ narrow","🌈","彼は幅広い興味を持っている。"],
+["actual","実際の","The actual cost was higher.","actually=実は","💴","実際の費用はもっと高かった。"],
+["threat","脅威","Heat loss is a serious threat to efficiency.","threaten=脅かす","⚠️","熱損失は効率にとって深刻な脅威だ。"],
+["enable","可能にする","This software enables remote work.","able(できる)にする","🔓","このソフトでリモートワークができる。"],
+["conclude","結論づける・終える","We concluded that the model works.","conclusion=結論","🏁","モデルは機能すると結論づけた。"],
+["proceed","進める","Shall we proceed?","procedure と同語源","➡️","先に進めましょうか?"],
+["opposite","反対の","She sat opposite me.","oppose=反対する","🔄","彼女は私の向かいに座った。"],
+["shock","衝撃・ショックを与える","I was shocked by the news.","ショック","😱","その知らせに衝撃を受けた。"],
+["comfortable","快適な・気楽な","Make yourself comfortable.","comfort=快適さ","🛋️","楽にしてね。"],
+["recall","思い出す","I can't recall his name.","re(再び)+call(呼ぶ)","🧠","彼の名前が思い出せない。"],
+["objective","目的・客観的な","What's the main objective?","⇔ subjective","🎯","主な目的は何?"],
+["moreover","さらに","Moreover, it's environmentally friendly.","furthermore と同じ","➕","さらに、環境にも優しい。"],
+["oppose","反対する","Many people opposed the plan.","opposite と同語源","🙅","多くの人がその計画に反対した。"],
+["belong","属する","This bag belongs to me.","belongings=持ち物","🎒","このかばんは私のです。"],
+["ignore","無視する","Just ignore him.","ignorant=無知な","🙉","彼のことは放っておきなよ。"],
+["occasion","機会・場合","It's a special occasion.","occasionally=時々","🎊","特別な日だ。"],
+["manner","方法・態度","in a friendly manner","manners=行儀","🎩","友好的な態度で"],
+["proper","適切な・ちゃんとした","I haven't had a proper meal all day.","properly=きちんと","🍱","一日中まともな食事をしていない。"],
+["relax","くつろぐ","Just relax and enjoy it.","リラックス","😌","肩の力を抜いて楽しんで。"],
+["afford","〜する余裕がある","I can't afford a new car.","can't afford to do","💸","新車を買う余裕はない。"],
+["suspect","〜ではないかと思う・容疑者","I suspect he's right.","doubt の逆:「そうだと思う」","🕵️","たぶん彼が正しいと思う。"],
+["complain","不満を言う","Stop complaining!","complaint=不満","😠","文句ばかり言わないで!"],
+["error","誤り","There's an error in the code.","エラー","❌","コードにエラーがある。"],
+["assess","評価する","We need to assess the risk.","assessment=評価","📊","リスクを評価する必要がある。"],
+["explore","探検する・探る","Let's explore other options.","エクスプローラー","🧭","ほかの選択肢も探ってみよう。"],
+["necessarily","必ずしも(〜ない)","That's not necessarily true.","not necessarily=部分否定","🤔","それは必ずしも正しくない。"],
+["hire","雇う","They hired a new engineer.","レンタルの意味も","🤝","彼らは新しいエンジニアを雇った。"],
+["secure","確保する・安全な","We secured funding for next year.","security=安全","🔐","来年の研究費を確保した。"],
+["amaze","びっくりさせる","I was amazed by the view.","amazing=驚くべき","😲","景色に驚いた。"],
+["plenty","たくさん","We have plenty of time.","plenty of ~=十分な","🧺","時間はたっぷりある。"],
+["consist","成り立つ","The team consists of five members.","consist of ~","👥","チームは5人で構成されている。"],
+["insist","言い張る","She insisted on paying.","insist on ~ing","☝️","彼女は自分が払うと言って譲らなかった。"],
+["nevertheless","それにもかかわらず","It was hard. Nevertheless, we finished.","nonetheless と同じ","💪","大変だったが、それでもやり遂げた。"],
+["largely","主に・大部分は","The delay was largely due to the weather.","mainly とほぼ同じ","🌧️","遅れは主に天候のせいだった。"],
+["guarantee","保証する","I can't guarantee it'll work.","ギャランティ","🛡️","うまくいくとは保証できない。"],
+["odd","奇妙な","That's odd. It worked yesterday.","odd number=奇数","🤨","変だな。昨日は動いたのに。"],
+["approve","承認する・賛成する","My advisor approved the plan.","approval=承認","✅","指導教員が計画を承認してくれた。"],
+["judgment","判断","Use your best judgment.","judge=判断する","⚖️","自分で最善の判断をして。"],
+["succeed","成功する・後を継ぐ","I hope you succeed.","success=成功","🏆","うまくいくといいね。"],
+["permit","許可する","Smoking is not permitted here.","permission=許可","🚭","ここは禁煙です。"],
+["seriously","真剣に・本気で","Seriously? You're joking.","「マジで?」の意味でも","😳","マジで?冗談でしょ。"],
+["unique","独特の","Each sample is unique.","ユニーク(面白い)の意味はない","🦄","サンプルはそれぞれ唯一無二だ。"],
+["expectation","期待","The result exceeded our expectations.","expect=期待する","🎯","結果は期待以上だった。"],
+["celebrate","祝う","Let's celebrate!","celebration=お祝い","🥂","お祝いしよう!"],
+["relief","安堵","What a relief!","relieved=ほっとした","😮‍💨","ああ、ほっとした!"],
+["outcome","結果","We're waiting for the outcome.","out+come=出てくるもの","📬","結果を待っているところだ。"],
+["blame","責める・〜のせいにする","Don't blame yourself.","be to blame=責任がある","👉","自分を責めないで。"],
+["arise","生じる","Problems may arise.","arise from ~=〜から生じる","🆕","問題が起こるかもしれない。"],
+["recover","回復する","I've fully recovered from my cold.","recovery=回復","💊","風邪はすっかり治った。"],
+["stretch","伸ばす・伸びる","Let's take a break and stretch.","ストレッチ","🙆","休憩してストレッチしよう。"],
+["retire","引退する・退職する","My father retired last year.","retirement=退職","🏖️","父は去年退職した。"],
+["suitable","適した","Is this suitable for beginners?","suit(合う)","👌","これは初心者向き?"],
+["analyze","分析する","We analyzed the data.","analysis=分析","📊","データを分析した。"],
+["ordinary","普通の","It was just an ordinary day.","⇔ extraordinary","☁️","ごく普通の一日だった。"],
+["mental","精神の","Take care of your mental health.","メンタル","🧠","心の健康を大切にね。"],
+["vision","展望・視力","She has a clear vision for the lab.","ビジョン","🔭","彼女は研究室の明確な展望を持っている。"],
+["tip","コツ・チップ","Thanks for the tip!","ヒントの意味でよく使う","💡","アドバイスありがとう!"],
+["peak","頂点・ピーク","The thrust peaks at 30 mg/s.","動詞でも使える","⛰️","推力は30 mg/sでピークになる。"],
+["considerable","かなりの","It took a considerable amount of time.","consider と区別","⏳","かなりの時間がかかった。"],
+["somewhat","いくぶん","I was somewhat surprised.","slightly より少し強い","🤏","いくぶん驚いた。"],
+["somehow","どういうわけか・何とかして","Somehow, it worked.","some+how","🪄","どういうわけかうまくいった。"],
+["tone","口調・調子","Don't use that tone with me.","トーン","🎚️","そんな口のきき方はやめて。"],
+["rush","急ぐ","There's no rush.","No rush.=急がなくていい","🏃","急がなくていいよ。"],
+["formal","正式な・堅苦しい","Is this a formal event?","⇔ casual / informal","🤵","これはフォーマルな集まり?"],
+["reject","拒否する・不採用にする","My paper was rejected.","rejection=不採用","📮","論文がリジェクトされた。"],
+["latter","後者の","I prefer the latter.","⇔ the former(前者)","2️⃣","後者のほうがいい。"],
+["frequently","頻繁に","This question comes up frequently.","frequent=頻繁な","🔁","この質問はよく出る。"],
+["impression","印象","What's your first impression?","impress=感心させる","✨","第一印象はどう?"],
+["joke","冗談","I'm just joking.","just kidding とも","😜","ただの冗談だよ。"],
+["multiple","複数の","We ran multiple tests.","マルチ","🔢","複数回テストした。"],
+["unlike","〜と違って","Unlike my brother, I love vegetables.","⇔ like(〜のように)","🥦","兄と違って、私は野菜が大好きだ。"],
+["attach","添付する・取り付ける","Please see the attached file.","attachment=添付ファイル","📎","添付ファイルをご確認ください。"],
+["acknowledge","認める・謝辞を述べる","We acknowledge support from JAXA.","論文の謝辞(Acknowledgments)","🙏","JAXAの支援に謝意を表します。"],
+["reward","報酬・報いる","Hard work is rewarded.","rewarding=やりがいのある","🎁","努力は報われる。"],
+["remark","発言・述べる","That was a rude remark.","remarkable=注目すべき","💬","それは失礼な発言だった。"],
+["rare","まれな","It's rare to see snow here.","rarely=めったに〜ない","💎","ここで雪を見るのは珍しい。"],
+["intention","意図","I had no intention of hurting you.","intend=意図する","🎯","あなたを傷つけるつもりはなかった。"],
+["gap","隔たり・空白","This study fills a gap in the literature.","ギャップ","🕳️","この研究は先行研究の空白を埋める。"],
+["widely","広く","This method is widely used.","wide=広い","🌐","この手法は広く使われている。"],
+["urge","強く勧める","I urge you to reconsider.","urgent=緊急の","📢","考え直すよう強くお勧めします。"],
+["priority","優先事項","Safety is our top priority.","prior=前の","🥇","安全が最優先だ。"],
+["merely","単に","It's merely a suggestion.","just の改まった言い方","🍃","単なる提案にすぎません。"],
+["communicate","意思疎通する","We communicate mainly by email.","communication","📡","主にメールでやり取りしている。"],
+["vast","広大な・莫大な","a vast amount of data","huge より書き言葉的","🌌","膨大なデータ"],
+["immediate","即座の","We need an immediate response.","immediately=すぐに","⚡","すぐに返答が必要だ。"],
+["draft","下書き","Here's the first draft.","ドラフト","📝","これが最初の下書きです。"],
+["temporary","一時的な","It's just a temporary solution.","⇔ permanent","⏱️","一時しのぎの解決策にすぎない。"],
+["qualify","資格を得る","Do I qualify for the discount?","qualification=資格","🎫","割引の対象になりますか?"],
+["competitive","競争の激しい","The field is very competitive.","compete=競う","🏁","その分野は競争が激しい。"],
+["truly","本当に","I'm truly sorry.","true の副詞","🙇","本当に申し訳ありません。"],
+["habit","習慣・癖","It's a bad habit.","習慣化=form a habit","🔁","それは悪い癖だ。"],
+["sharp","鋭い・ちょうど","See you at 3 o'clock sharp.","時刻+sharp=きっかり","🔪","3時ちょうどに会おう。"],
+["complicated","複雑な","It's a bit complicated.","complicate=複雑にする","🧶","ちょっと複雑なんだ。"],
+["disappoint","がっかりさせる","I was disappointed with the movie.","disappointing=がっかりな","😞","その映画にはがっかりした。"],
+["reputation","評判","The lab has a good reputation.","repute=評判","🌟","その研究室は評判がいい。"],
+["mechanism","仕組み","We don't fully understand the mechanism.","メカニズム","⚙️","その仕組みはまだ完全には分かっていない。"],
+["lucky","運がいい","You're lucky!","luck=運","🍀","ラッキーだね!"],
+["unusual","珍しい","That's unusual for him.","⇔ usual","🦓","彼にしては珍しいね。"],
+["borrow","借りる","Can I borrow your pen?","⇔ lend(貸す)","✏️","ペンを借りてもいい?"],
+["fundamental","根本的な","There's a fundamental problem.","fund(基礎)","🧱","根本的な問題がある。"],
+["abroad","海外へ・海外で","I studied abroad for a year.","go abroad(to は不要)","✈️","1年間留学していた。"],
+["proud","誇りに思う","I'm proud of you.","pride=誇り","🥹","あなたを誇りに思う。"],
+["emergency","緊急事態","In case of emergency, call this number.","emerge(現れる)","🚨","緊急時はこの番号に電話して。"],
+["distinguish","区別する","It's hard to distinguish between them.","distinct=はっきりした","🔍","両者を区別するのは難しい。"],
+["substantial","かなりの","We made substantial progress.","substance=実質","📈","かなり前進した。"],
+["nearby","近くの","Is there a café nearby?","near+by","📍","近くにカフェはある?"],
+["valuable","貴重な","Thanks for your valuable feedback.","value=価値","💎","貴重なご意見をありがとうございます。"],
+["personally","個人的には","Personally, I prefer tea.","personal=個人的な","🙋","個人的には紅茶のほうが好き。"],
+["excuse","言い訳・許す","That's no excuse.","Excuse me. の excuse","🙄","それは言い訳にならない。"],
+["partly","部分的に","It was partly my fault.","part=部分","🧩","それは私にも責任があった。"],
+["confuse","混乱させる","I'm confused.","confusing=紛らわしい","😵‍💫","混乱してきた。"],
+["massive","巨大な・大量の","There was a massive crowd.","mass=かたまり","🐘","ものすごい人だかりだった。"],
+["install","インストールする・設置する","We installed a new sensor.","インストール","🔩","新しいセンサーを設置した。"],
+["calculate","計算する","Let me calculate the cost.","calculator=電卓","🧮","費用を計算してみるね。"],
+["outline","概要・輪郭","Here's an outline of my talk.","アウトライン","🗺️","これが発表の概要です。"],
+["update","最新情報・更新する","Any updates on the project?","アップデート","🔄","プロジェクトに何か進展はある?"],
+["split","分ける・割り勘にする","Let's split the bill.","スプリット","🍕","割り勘にしよう。"],
+["sudden","突然の","There was a sudden change in pressure.","suddenly=突然","⚡","圧力が急に変化した。"],
+["originally","もともと","I'm originally from Fukuoka.","origin=起源","🏠","もともと福岡出身です。"],
+["severe","深刻な・厳しい","The damage was severe.","severely","🌪️","被害は深刻だった。"],
+["criticism","批判","Thanks for the constructive criticism.","criticize=批判する","🗯️","建設的なご批判をありがとうございます。"],
+["volunteer","ボランティア・自ら申し出る","Any volunteers?","自発的に引き受ける","🙋","誰かやってくれる人?"],
+["calm","落ち着いた","Stay calm.","calm down=落ち着く","🧘","落ち着いて。"],
+["abandon","断念する・見捨てる","We abandoned the idea.","give up の改まった言い方","🏳️","そのアイデアは断念した。"],
+["differ","異なる","Opinions differ on this.","different の動詞","🔀","これについては意見が分かれる。"],
+["fault","責任・欠点","It's not your fault.","faulty=欠陥のある","🙅","あなたのせいじゃないよ。"],
+["minor","小さな・重要でない","It's just a minor issue.","⇔ major","🤏","ちょっとした問題にすぎない。"],
+["deeply","深く","I'm deeply grateful.","deep の副詞","🙏","心から感謝しています。"],
+["ultimately","最終的には","Ultimately, it's your decision.","ultimate=究極の","🏁","最終的には君の判断だよ。"],
+["upset","動揺した・腹を立てた","She was upset about the news.","上(up)が下に(set)","😢","彼女はその知らせに動揺していた。"],
+["honest","正直な","To be honest, I forgot.","honesty=正直さ","😅","正直言うと、忘れてた。"],
+["unlikely","起こりそうにない","It's unlikely to rain.","⇔ likely","🌤️","雨は降りそうにない。"],
+["slight","わずかな","There's a slight difference.","slightly=わずかに","🤏","わずかな違いがある。"],
+["owe","借りがある","I owe you one.","「借りができたね」","🫶","借りができたね。"],
+["mood","気分","I'm not in the mood.","be in the mood for ~","🌥️","そういう気分じゃない。"],
+["submit","提出する","I submitted the abstract yesterday.","submission=提出","📤","昨日アブストを提出した。"],
+["virtually","事実上","It's virtually impossible.","バーチャル(仮想)とは別の意味","🚫","それは事実上不可能だ。"],
+["tension","緊張","You could feel the tension in the room.","テンション(ハイテンション)の意味はない","😬","部屋の緊張感が伝わってきた。"],
+["sensitive","敏感な・扱いに注意が必要な","It's a sensitive topic.","センシティブ","🫧","デリケートな話題だ。"],
+["nervous","緊張した","I always get nervous before presentations.","「神経質」より「緊張」で覚える","😰","発表前はいつも緊張する。"],
+["eliminate","取り除く","We need to eliminate this noise.","除外する","🧹","このノイズを取り除く必要がある。"],
+["tight","きつい・厳しい","The schedule is really tight.","タイト","⏰","スケジュールがかなりきつい。"],
+["persuade","説得する","I persuaded him to come.","persuade A to do","🗣️","彼を説得して来てもらった。"],
+["inspire","刺激を与える","Your talk really inspired me.","inspiration=ひらめき","✨","あなたの話にすごく刺激を受けた。"],
+["assist","手伝う","Can I assist you?","assistant=助手","🤲","お手伝いしましょうか?"],
+["alter","変える","We altered the design slightly.","change の改まった言い方","✏️","設計を少し変更した。"],
+["perceive","認識する・感じとる","How is this perceived by others?","perception=認識","👁️","これは他人にどう受け取られる?"],
+["routine","日課・決まった手順","It's part of my daily routine.","ルーティン","🔁","毎日の日課の一部だ。"],
+["anymore","もはや(〜ない)","I don't drink coffee anymore.","否定文で使う","🚫","もうコーヒーは飲まない。"],
+["steady","安定した・着実な","We're making steady progress.","steadily=着実に","🐢","着実に進んでいる。"],
+["pace","ペース","Let's slow down the pace.","ペース","🏃","ペースを落とそう。"],
+["vital","極めて重要な","Your support is vital.","crucial と同じくらい強い","❤️","あなたの支えが欠かせない。"],
+["spare","余分の・割く","Do you have a minute to spare?","spare time=余暇","⏳","少しお時間いただけますか?"],
+["naturally","当然・自然に","Naturally, I said yes.","natural=自然な","🌿","当然、引き受けたよ。"],
+["rarely","めったに〜ない","I rarely eat out.","rare=まれな","🌙","外食はめったにしない。"],
+["apparent","明らかな","For no apparent reason, it stopped.","apparently=どうやら","❔","はっきりした理由もなく止まった。"],
+["constantly","絶えず","He's constantly checking his phone.","constant=一定の","📱","彼はしょっちゅうスマホを見ている。"],
+["badly","ひどく","I badly need a vacation.","bad の副詞","🏝️","どうしても休暇がほしい。"],
+["everyday","日常の","in everyday conversation","1語で形容詞(every day は「毎日」)","🗓️","日常会話で"],
+["transform","変える・変形させる","The internet transformed our lives.","トランスフォーム","🦋","インターネットは私たちの生活を一変させた。"],
+["remarkable","注目すべき・驚くべき","That's a remarkable result.","remark(注目する)","🌟","それは驚くべき結果だ。"],
+["extraordinary","並外れた","She has an extraordinary memory.","extra+ordinary","🦸","彼女は並外れた記憶力の持ち主だ。"],
+["adjust","調整する","Let me adjust the settings.","アジャスト","🎛️","設定を調整させて。"],
+["creative","創造的な","That's a creative solution.","create=創る","🎨","それは独創的な解決策だね。"],
+["nowadays","近頃は","Nowadays, everyone has a smartphone.","these days と同じ","📱","今どきは誰もがスマホを持っている。"],
+["consult","相談する・参照する","You should consult a doctor.","コンサルタント","🩺","医者に相談したほうがいいよ。"],
+["impress","感心させる","I was impressed by her talk.","impressive=見事な","👏","彼女の発表に感心した。"],
+["similarly","同様に","Similarly, the second case shows a peak.","similar=似た","🪞","同様に、2つ目のケースでもピークが見られる。"],
+["behave","振る舞う","Behave yourself!","behavior=振る舞い","🙇","お行儀よくしなさい!"],
+["disturb","邪魔をする","Sorry to disturb you.","Do not disturb=起こさないで","🚪","お邪魔してすみません。"],
+["sustain","持続させる","It's hard to sustain the plasma at low power.","sustainable=持続可能な","♾️","低電力でプラズマを持続させるのは難しい。"],
+["crazy","正気でない・夢中な","That's crazy!","be crazy about ~=〜に夢中","🤪","そんなのありえない!"],
+["occasionally","時々","I occasionally go to the gym.","sometimes より頻度が低め","🏋️","たまにジムに行く。"],
+["apologize","謝る","I apologize for the confusion.","apology=謝罪","🙇","混乱を招いてしまい申し訳ありません。"],
+["grab","さっとつかむ・手早くとる","Let's grab lunch.","grab a coffee もよく使う","🥪","お昼をさっと食べに行こう。"],
+["lend","貸す","Could you lend me some money?","⇔ borrow","💵","お金を少し貸してもらえる?"],
+["rough","大まかな・つらい","I had a rough day.","rough estimate=大まかな見積もり","🌧️","今日はさんざんな一日だった。"],
+["precisely","正確に・まさに","That's precisely the point.","precise=正確な","🎯","まさにそこがポイントだ。"],
+["detect","検出する","The sensor detected a leak.","detective=探偵","📡","センサーが漏れを検出した。"],
+["admire","感心する・尊敬する","I really admire your patience.","admiration=称賛","🌟","あなたの忍耐強さには本当に感心する。"],
+["moderate","適度な・中程度の","Moderate exercise is good for you.","moderately","⚖️","適度な運動は体にいい。"],
+["keen","熱心な","I'm keen to learn more.","be keen on ~=〜が大好き","🔥","もっと学びたいと思っている。"],
+["react","反応する","How did she react?","reaction=反応","😯","彼女はどんな反応だった?"],
+["mess","散らかった状態・めちゃくちゃ","Sorry, my room is a mess.","messy=散らかった","🌀","ごめん、部屋が散らかってて。"],
+["preference","好み","Do you have any preference?","prefer=〜を好む","❤️","何か好みはある?"],
+["comprehensive","包括的な","a comprehensive review","comprehend=理解する","📚","包括的なレビュー"],
+["cancel","中止する","The meeting was canceled.","キャンセル","❌","打ち合わせは中止になった。"],
+["regret","後悔する","I regret not studying harder.","regret ~ing=〜したことを後悔する","😔","もっと勉強しなかったことを後悔している。"],
+["resist","我慢する・抵抗する","I couldn't resist buying it.","can't resist ~ing=〜せずにいられない","🍫","買わずにはいられなかった。"],
+["dare","あえて〜する","How dare you!","How dare you ~!=よくも〜できるね","😤","よくもそんなことを!"],
+["get rid of","取り除く・処分する","I need to get rid of old clothes.","rid=取り除く","🗑️","古い服を処分しなきゃ。"],
+["ruin","台無しにする","The rain ruined our plans.","ruins=廃墟","🌧️","雨のせいで計画が台無しになった。"],
+["tendency","傾向","He has a tendency to exaggerate.","tend to=〜しがち","📈","彼には大げさに言う癖がある。"],
+["permission","許可","You need permission to enter.","permit=許可する","🪪","入るには許可が必要だ。"],
+["random","でたらめの・ランダムな","That was so random!","口語で「脈絡がない」","🎲","それ、唐突すぎ!"],
+["embarrassed","恥ずかしい","I was so embarrassed.","embarrassing=恥ずかしい出来事","😳","すごく恥ずかしかった。"],
+["praise","ほめる","My advisor praised my presentation.","⇔ criticize","👏","指導教員が発表をほめてくれた。"],
+["modify","修正する","We modified the code.","modification=修正","🛠️","コードを修正した。"],
+["literally","文字通り・ほんとに","I literally ran all the way.","口語では強調にも使う","🏃","ほんとに走りっぱなしだった。"],
+["assign","割り当てる","I was assigned to the new project.","assignment=課題","📌","新しいプロジェクトに配属された。"],
+["disagree","反対する","I respectfully disagree.","⇔ agree","🙅","失礼ながら、私は反対です。"],
+["insight","洞察","Thanks for your insight.","in+sight(見る)","🔦","貴重な視点をありがとうございます。"],
+["tackle","取り組む","Let's tackle this problem together.","タックル","🏈","この問題に一緒に取り組もう。"],
+["exceed","超える","The cost exceeded our budget.","excess=超過","📈","費用が予算を超えた。"],
+["fancy","しゃれた・高級な","That's a fancy restaurant.","ファンシー","🍷","それは高級レストランだね。"],
+["chat","おしゃべりする","Let's chat over lunch.","チャット","💬","お昼を食べながら話そう。"],
+["boost","高める・押し上げる","Coffee boosts my productivity.","ブースト","🚀","コーヒーで作業効率が上がる。"],
+["pretend","ふりをする","He pretended not to see me.","pretend to do","🙈","彼は私に気づかないふりをした。"],
+["intense","強烈な・激しい","The competition was intense.","intensity=強度","🔥","競争は激しかった。"],
+["strict","厳しい","My advisor is pretty strict.","strictly=厳密に","📏","指導教員はかなり厳しい。"],
+["concrete","具体的な・コンクリート","Can you give me a concrete example?","⇔ abstract(抽象的な)","🧱","具体例を挙げてもらえますか?"],
+["distinct","はっきり異なる","There are two distinct phases.","distinguish と同語源","🔀","2つのはっきり異なる段階がある。"],
+["neglect","怠る・無視する","Don't neglect your health.","negligible=無視できるほど小さい","🚫","健康をおろそかにしないで。"],
+["regardless","〜に関係なく","Regardless of the weather, we'll go.","regardless of ~","☔","天気に関係なく行くよ。"],
+["a bunch of","たくさんの","I have a bunch of emails to answer.","口語で「たくさん」","📚","返信しなきゃいけないメールが山ほどある。"],
+["hopefully","うまくいけば","Hopefully, it'll be done by Friday.","I hope の代わりに文頭で","🤞","うまくいけば金曜までに終わる。"],
+["trick","コツ・いたずら","That did the trick!","do the trick=うまくいく","🪄","それでうまくいった!"],
+["barely","かろうじて","I barely made it on time.","hardly と区別:barely は「なんとか」","😮‍💨","ぎりぎり間に合った。"],
+["surprisingly","驚いたことに","Surprisingly, it worked the first time.","surprise=驚かせる","😮","驚いたことに、一発でうまくいった。"],
+["bias","偏り・先入観","There may be a bias in the data.","バイアス","⚖️","データに偏りがあるかもしれない。"],
+["anxious","心配して・切望して","I'm anxious about the results.","anxiety=不安","😟","結果が気がかりだ。"],
+["hurry","急ぐ","Hurry up!","in a hurry=急いで","🏃","急いで!"],
+["controversial","議論を呼ぶ","It's a controversial topic.","controversy=論争","🗯️","賛否が分かれる話題だ。"],
+["hint","ヒント・ほのめかす","Can you give me a hint?","ヒント","💡","ヒントをくれる?"],
+["panic","慌てる","Don't panic.","パニック","😱","慌てないで。"],
+["genuine","本物の・心からの","He showed genuine interest.","genuinely=本当に","💎","彼は心から興味を示した。"],
+["reckon","〜だと思う(口語)","I reckon it'll rain later.","イギリス英語の口語で多い","🌧️","あとで雨が降ると思う。"],
+["silly","ばかげた","Don't be silly.","stupid より柔らかい","🤪","ばかなこと言わないで。"],
+["horrible","ひどい","The weather was horrible.","horror=恐怖","🌩️","天気は最悪だった。"],
+["flexible","柔軟な","My schedule is flexible.","flexibility=柔軟性","🤸","予定は融通がきくよ。"],
+["summarize","要約する","Let me summarize the main points.","summary=要約","📝","要点をまとめます。"],
+["uncertainty","不確かさ","There's some uncertainty in the measurement.","certain=確かな","❓","測定には多少の不確かさがある。"],
+["weird","変な・奇妙な","That's weird.","odd より口語的","👽","それは変だね。"],
+["fade","薄れる","The memory faded over time.","フェードアウト","🌫️","時がたつにつれて記憶は薄れた。"],
+["hypothesis","仮説","Our hypothesis was correct.","複数形は hypotheses","🧪","私たちの仮説は正しかった。"],
+["lazy","怠惰な","I'm feeling lazy today.","laziness=怠惰","🦥","今日はなんだかだるい。"],
+["ashamed","恥じている","I'm ashamed of what I did.","embarrassed(照れ)より重い","😔","自分のしたことを恥じている。"]],"spoken":[["I mean,","つまり・いや(言い直し)","It was good. I mean, not perfect, but good.","言い直しや補足の合図","🔁","よかったよ。いや、完璧じゃないけど、よかった。"],
+["you know","ほら・〜でしょ(つなぎ)","It's, you know, kind of complicated.","考える間をつなぐ","💭","なんていうか、ちょっと複雑なんだよね。"],
+["I guess","〜かな・たぶん","I guess I'll head home now.","guess=推測する","🤷","そろそろ帰ろうかな。"],
+["I suppose","〜だろうね・まあそうかな","I suppose you're right.","しぶしぶ同意するときにも","🙂","まあ、君の言う通りかもね。"],
+["sort of","なんとなく・ある意味","I sort of understand.","kind of とほぼ同じ","🤏","なんとなく分かる。"],
+["pretty","かなり(口語)","The food was pretty good.","「かわいい」ではなく副詞","👌","料理はかなりおいしかった。"],
+["quite","かなり・なかなか","It's quite expensive.","quite a few=かなり多くの","💰","それはなかなか高い。"],
+["It doesn't matter.","どうでもいい・問題ない","It doesn't matter who goes first.","matter=重要である","🤷","誰が先でも構わないよ。"],
+["Never mind.","気にしないで・何でもない","Never mind, I'll do it myself.","言いかけてやめるときにも","✋","いいや、自分でやるよ。"],
+["Do you mind if ~?","〜してもいいですか","Do you mind if I sit here?","答えは No(=いいですよ)","🪑","ここに座ってもいいですか?"],
+["stuff","もの・こと(漠然と)","I have a lot of stuff to do.","things のくだけた言い方","📦","やることがたくさんある。"],
+["Don't bother.","わざわざいいよ","Don't bother, I'll get it.","bother=わざわざ〜する","🙅","わざわざいいよ、自分で取るから。"],
+["I bet ~","きっと〜だ","I bet you're tired.","bet=賭ける","🎲","きっと疲れてるよね。"],
+["You bet.","もちろん","\"Can you help?\" \"You bet.\"","Sure. より強め","👍","「手伝える?」「もちろん」"],
+["I wonder if ~","〜かなあ","I wonder if it'll snow tomorrow.","独り言にも、丁寧な依頼にも","❄️","明日雪降るかなあ。"],
+["I didn't catch that.","聞き取れなかった","Sorry, I didn't catch that.","catch=聞き取る","👂","ごめん、聞き取れなかった。"],
+["Catch you later.","またね","Gotta go. Catch you later!","See you later. のくだけた形","👋","もう行かなきゃ。またね!"],
+["Hang on.","ちょっと待って","Hang on a second.","Hold on. と同じ","✋","ちょっと待って。"],
+["What's the point?","何の意味があるの?","What's the point of waiting?","point=意義","❓","待って何になるの?"],
+["That's the point.","そこが大事なところ","Exactly, that's the point.","要点を押さえるときに","📌","その通り、そこがポイントなんだ。"],
+["It makes no sense.","意味が分からない","This error message makes no sense.","That makes sense. の逆","🤯","このエラーメッセージ、意味不明だ。"],
+["I don't care.","気にしない・どうでもいい","I don't care what they think.","言い方次第で冷たく聞こえる","😑","彼らがどう思おうと気にしない。"],
+["Take care.","気をつけてね・じゃあね","See you. Take care!","別れ際の定番","🫶","じゃあね、気をつけて!"],
+["whatever","何でも・どうでもいい","Order whatever you like.","単独だと投げやりに聞こえる","🍽️","何でも好きなものを頼んで。"],
+["basically","基本的に・要するに","Basically, it's a heater.","話をまとめるときに","🔑","要するに、それはヒーターなんだ。"],
+["obviously","明らかに・当然","Obviously, I was nervous.","obvious=明らかな","😰","当然、緊張したよ。"],
+["totally","完全に・まったく(口語)","I totally forgot!","「完全に」を強調","🫠","完全に忘れてた!"],
+["exactly","まさに・その通り","\"So it's choked?\" \"Exactly.\"","あいづちで頻出","🎯","「じゃあチョークしてるの?」「その通り」"],
+["absolutely","もちろん・完全に","\"Can I join?\" \"Absolutely!\"","Yes の強い言い方","💯","「参加していい?」「もちろん!」"],
+["probably","たぶん(かなり確か)","I'll probably be late.","maybe より確率が高い","⏰","たぶん遅れる。"],
+["perhaps","もしかすると","Perhaps we should wait.","maybe より丁寧","🤔","待ったほうがいいかもしれない。"],
+["~, though","〜だけどね(文末)","It's expensive. It's good, though.","文末に付けて逆接","⚖️","高いよ。でも、いいものだけどね。"],
+["even","〜でさえ","Even my mom uses Instagram.","意外さを強調","😮","母でさえインスタを使っている。"],
+["already","もう(予想より早く)","Are you done already?","驚きを含む","⚡","もう終わったの?"],
+["yet","もう・まだ","Have you eaten yet?","疑問文で「もう」、否定文で「まだ」","🍙","もう食べた?"],
+["a bit","少し","I'm a bit tired.","a little より口語的","🤏","ちょっと疲れた。"],
+["a couple of","2、3の","I'll be there in a couple of minutes.","厳密に2とは限らない","✌️","2、3分で着くよ。"],
+["The thing is, ~","実はね・問題は〜","The thing is, I don't have time.","本音や問題点を切り出す","💬","実はね、時間がないんだ。"],
+["No way!","まさか!・絶対いや","No way! That's amazing.","驚きにも拒否にも使う","😲","うそでしょ!すごい。"],
+["It's a deal.","それで決まり","Lunch is on me next time? It's a deal.","deal=取引","🤝","次のお昼は私のおごり?決まりね。"],
+["What's up?","どうしたの?・元気?","Hey, what's up?","答えは Not much. など","👋","やあ、どうしたの?"],
+["Come on!","さあ・いいから・まさか","Come on, you can do it!","励まし・催促・不満に","📣","ほら、君ならできるよ!"],
+["How's it going?","調子どう?","Hi! How's it going?","答えは Pretty good. など","🙂","やあ!調子どう?"],
+["Here you go.","はい、どうぞ","Here you go, your coffee.","物を手渡すとき","☕","はい、どうぞ。コーヒーです。"],
+["That's it!","それだ!・それで全部","That's it! I found the bug.","That's it for today.=今日はここまで","🎉","それだ!バグを見つけた。"],
+["I'm off.","もう行くね・出かけるね","I'm off. See you tomorrow.","be off=立ち去る","🚪","じゃあ行くね。また明日。"],
+["Cool.","いいね・了解","\"Meet at six?\" \"Cool.\"","OK よりくだけた返事","😎","「6時に集合?」「了解」"],
+["I'm fine with that.","それで構わない","Friday? I'm fine with that.","Fine by me. とも言う","👌","金曜?それでいいよ。"],
+["Let's say ~","仮に〜としよう","Let's say we meet at noon.","例や仮定を出すとき","💭","仮に正午に会うとしよう。"],
+["No wonder.","どうりで","You didn't sleep? No wonder you're tired.","wonder=不思議","💡","寝てないの?どうりで疲れてるわけだ。"],
+["Anything else?","ほかに何か?","Anything else I can help with?","店員の決まり文句でも","❔","ほかに何かお手伝いできることは?"],
+["I'm in.","乗った・参加する","Karaoke tonight? I'm in!","⇔ I'm out.","🙋","今夜カラオケ?行く!"],
+["Go ahead.","どうぞ(お先に)","\"Can I use this?\" \"Go ahead.\"","許可や順番を譲るとき","👉","「これ使っていい?」「どうぞ」"],
+["Not at all.","全然・どういたしまして","\"Thanks!\" \"Not at all.\"","Do you mind ~? への答えにも","🙂","「ありがとう!」「いえいえ」"],
+["Long time no see.","久しぶり","Long time no see! How have you been?","決まり文句","🤗","久しぶり!元気だった?"]]};
+// [文({}が置き換え箇所), 稚拙な表現, 洗練された表現, 日本語, 絵, 例文訳]
+const RAW_UP = [["The house was {}.","very big","enormous","巨大な","🏰","その家は巨大だった。"],
+["They live in a {} apartment.","very small","tiny","とても小さい","🏠","彼らはとても小さなアパートに住んでいる。"],
+["I'm {} after the long flight.","very tired","exhausted","へとへとの","😩","長時間のフライトでへとへとだ。"],
+["I'm {} to meet you.","very happy","delighted","とても嬉しい","😊","お会いできてとても嬉しいです。"],
+["You did an {} job.","very good","excellent","素晴らしい","🌟","素晴らしい仕事だったね。"],
+["This step is {}.","very important","crucial","極めて重要な","🔑","この手順は極めて重要だ。"],
+["Your research sounds {}.","very interesting","fascinating","とても興味深い","🤩","あなたの研究はとても興味深いですね。"],
+["I was {} by the result.","very surprised","astonished","ひどく驚いた","😲","その結果にひどく驚いた。"],
+["The task was quite {}.","difficult","challenging","手ごわい・やりがいのある","⛰️","その課題はかなり手ごわかった。"],
+["I'm {} it will work.","very sure","confident","確信している","😎","うまくいくと確信している。"],
+["I'm {}! Let's eat.","very hungry","starving","腹ぺこ","🍽️","お腹ぺこぺこ!食べよう。"],
+["He was {} about the delay.","very angry","furious","激怒した","😡","彼は遅れに激怒していた。"],
+["It's {} outside.","very cold","freezing","凍えるほど寒い","🥶","外は凍えるほど寒い。"],
+["The view was {}.","very beautiful","stunning","息をのむほど美しい","🏞️","景色は息をのむほど美しかった。"],
+["I'm {} with work this week.","very busy","swamped","(仕事に)忙殺されている","🌊","今週は仕事に追われている。"],
+["Filling in forms is {}.","very boring","tedious","退屈で面倒な","🥱","書類の記入は退屈で面倒だ。"],
+["There are {} examples.","so many","numerous","多数の","🔢","例は多数ある。"],
+["We {} similar results in both cases.","got","obtained","得た","📥","どちらの場合も同様の結果が得られた。"],
+["These results {} that the model works.","show","demonstrate","実証する","🧪","これらの結果はモデルが機能することを実証している。"],
+["We need to {} the design.","make better","improve","改善する","⬆️","設計を改善する必要がある。"],
+["We {} the effect of pressure.","looked at","examined","調べた","🔬","圧力の影響を調べた。"],
+["The temperature {} with RF power.","goes up","increases","増加する","📈","温度はRF電力とともに上昇する。"],
+["Efficiency {} at high flow rates.","goes down","decreases","減少する","📉","効率は高流量で低下する。"],
+["We aim to {} the optimum design.","find out","determine","特定する","🎯","最適な設計を特定することを目指す。"],
+["Wall heat loss is a {}.","big problem","major issue","大きな課題","⚠️","壁面熱損失は大きな課題だ。"],
+["{} the input power is lost to the wall.","A lot of","A large fraction of","大部分の","🥧","入力電力の大部分が壁に失われる。"],
+["The drop is {} the reduced specific power.","because of","due to","〜による","🔗","その低下は比電力の減少によるものだ。"],
+["This is {} caused by wall heating.","maybe","possibly","おそらく","🤔","これはおそらく壁面加熱が原因だ。"],
+["{}, nozzle geometry is important.","So","Therefore","したがって","➡️","したがって、ノズル形状は重要だ。"],
+["{} that pressure is the key factor.","I think","I'd argue","〜だと主張したい","🗨️","圧力が重要な要因だと主張したい。"],
+["Thrust increased {}.","a lot","substantially","大幅に","🚀","推力は大幅に増加した。"],
+["The two cases are {}.","almost the same","nearly identical","ほぼ同一の","👯","2つのケースはほぼ同じだ。"],
+["This method has {}.","bad points","drawbacks","欠点","⚠️","この手法には欠点がある。"],
+["We need {} data.","more","additional","追加の","➕","追加のデータが必要だ。"],
+["Let's {} the problem.","talk about","discuss","議論する","💬","その問題について議論しよう。"],
+["I {} your help.","thank you for","appreciate","感謝する","🙏","ご協力に感謝します。"],
+["Can you {} the slides?","check","review","確認・レビューする","📑","スライドを確認してもらえますか?"],
+["The result was {}.","not good","disappointing","期待外れの","😞","結果は期待外れだった。"],
+["She's {} at explaining things.","very good","brilliant","見事な・抜群の","🌟","彼女は物事を説明するのが抜群にうまい。"],
+["It's a {} question.","hard","tough","手ごわい","🧱","それは手ごわい質問だ。"]];
+const CATS = {
+  daily:{name:"日常フレーズ",color:"var(--c-daily)"},
+  vivid:{name:"表現力ワード",color:"var(--c-vivid)"},
+  upgrade:{name:"言い換え",color:"var(--c-upgrade)"},
+  present:{name:"発表・議論",color:"var(--c-present)"},
+  core:{name:"コア単語",color:"var(--c-core)"},
+  ngsl:{name:"頻出単語",color:"var(--c-ngsl)"},
+  spoken:{name:"会話の基本語",color:"var(--c-spoken)"},
+  mine:{name:"マイ単語",color:"var(--c-mine)"}
+};
+let ITEMS = [];
+function buildItems(){
+  ITEMS=[];
+  for (const c of ["core","ngsl","spoken","daily","vivid","present"]) RAW[c].forEach((r,i)=>ITEMS.push({id:c+i,cat:c,en:r[0],ja:r[1],ex:r[2],hook:r[3]||"",em:r[4]||"",exja:r[5]||""}));
+  RAW_UP.forEach((r,i)=>ITEMS.push({id:"upgrade"+i,cat:"upgrade",s:r[0],plain:r[1],en:r[2],ja:r[3],ex:r[0].replace("{}",r[2]),hook:"",em:r[4]||"",exja:r[5]||""}));
+  (S&&S.custom||[]).forEach(r=>ITEMS.push({id:r.id,cat:"mine",en:r.en,ja:r.ja,ex:r.ex||"",hook:r.hook||"",em:"📌",exja:""}));
+}
+const hasCat=(k)=>ITEMS.some(x=>x.cat===k);
+
+/* ============ STORAGE ============ */
+const KEY="vocabup_v1";
+const INTERVALS=[0,1,2,4,8,16,32]; // days
+const MAXBOX=6, MASTER=4;
+let S;
+function load(){ try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; }
+  if(!S||typeof S!=="object") S={};
+  S.items=S.items||{}; S.xp=S.xp||0; S.days=S.days||[]; S.best=S.best||0; S.filter=S.filter||"all";
+  S.today=S.today||{date:"",n:0}; S.custom=S.custom||[]; S.known=S.known||{}; S.sorted=S.sorted||{}; buildItems(); }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+const dayStr=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dayNum=(s)=>Math.floor(new Date(s+"T00:00:00").getTime()/864e5);
+function st(id){ return S.items[id]||{box:-1,due:"",seen:0,miss:0}; }
+function record(id,ok){
+  const s=Object.assign({},st(id)); s.seen++;
+  if(ok){ s.box=Math.min(MAXBOX,(s.box<0?0:s.box)+1); }
+  else { s.box=0; s.miss++; }
+  const d=new Date(); d.setDate(d.getDate()+INTERVALS[s.box]); s.due=dayStr(d);
+  S.items[id]=s;
+  const t=dayStr(); if(S.today.date!==t) S.today={date:t,n:0}; S.today.n++;
+  if(!S.days.includes(t)) S.days.push(t);
+  if(S.days.length>400) S.days=S.days.slice(-400);
+}
+function streak(){ const set=new Set(S.days); let n=0; const d=new Date();
+  if(!set.has(dayStr(d))) d.setDate(d.getDate()-1);
+  while(set.has(dayStr(d))){ n++; d.setDate(d.getDate()-1); } return n; }
+function isDue(id){ if(S.known[id]) return false; const s=S.items[id]; return s&&s.box>=0&&dayNum(s.due)<=dayNum(dayStr()); }
+const known=(id)=>!!S.known[id];
+function pool(all){ return ITEMS.filter(x=>(S.filter==="all"||x.cat===S.filter)&&(all||!known(x.id))); }
+function level(xp){ let lv=1,need=100,acc=0; while(xp>=acc+need){acc+=need;lv++;need=Math.round(need*1.15);} return {lv,cur:xp-acc,need}; }
+
+/* ============ UTIL ============ */
+const $=(s)=>document.querySelector(s);
+const esc=(t)=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=(a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function pick(list,n){ return shuffle(list).slice(0,n); }
+function vib(ms){ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(e){} }
+function floatTxt(t){ const el=document.createElement("div"); el.className="float"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),800); }
+
+/* ============ SESSION BUILD ============ */
+function buildSession(n, onlyUpgrade, reviewOnly){
+  let base=pool(); if(onlyUpgrade) base=ITEMS.filter(x=>x.cat==="upgrade"&&!known(x.id));
+  if(reviewOnly){ return pick(ITEMS.filter(x=>isDue(x.id)),n); }
+  const due=base.filter(x=>isDue(x.id));
+  const fresh=base.filter(x=>st(x.id).box<0);
+  const weak=base.filter(x=>{const s=st(x.id);return s.box>=0&&s.box<MASTER&&!isDue(x.id);});
+  let out=[...pick(due,Math.ceil(n*.4))];
+  out.push(...pick(fresh.filter(x=>!out.includes(x)),Math.ceil(n*.4)));
+  out.push(...pick(weak.filter(x=>!out.includes(x)),n-out.length));
+  if(out.length<n) out.push(...pick(base.filter(x=>!out.includes(x)),n-out.length));
+  return shuffle(out).slice(0,n);
+}
+function makeQ(item){
+  if(item.cat==="upgrade"){
+    const others=pick(ITEMS.filter(x=>x.cat==="upgrade"&&x.id!==item.id),3).map(x=>x.en);
+    return {item,type:"up",choices:shuffle([item.en,...others]),answer:item.en};
+  }
+  const dir=Math.random()<.5?"e2j":"j2e";
+  let same=ITEMS.filter(x=>x.cat===item.cat&&x.id!==item.id);
+  if(same.length<3) same=same.concat(ITEMS.filter(x=>x.cat!=="upgrade"&&x.cat!==item.cat));
+  const key0=dir==="e2j"?"ja":"en";
+  const others=pick(same.filter(x=>x[key0]!==item[key0]),3);
+  const key=dir==="e2j"?"ja":"en";
+  return {item,type:dir,choices:shuffle([item[key],...others.map(x=>x[key])]),answer:item[key]};
+}
+
+/* ============ VIEWS ============ */
+function home(){
+  const L=level(S.xp), due=ITEMS.filter(x=>isDue(x.id)).length;
+  const today=S.today.date===dayStr()?S.today.n:0;
+  const goal=20, pct=Math.min(1,today/goal);
+  const C=2*Math.PI*26;
+  let cats="";
+  for(const k in CATS){ if(!hasCat(k)) continue; const all=ITEMS.filter(x=>x.cat===k); const m=all.filter(x=>st(x.id).box>=MASTER||known(x.id)).length;
+    cats+=`<div class="cat"><span class="dot" style="background:${CATS[k].color}"></span><span class="nm">${CATS[k].name}</span>
+      <div class="bar"><i style="width:${m/all.length*100}%;background:${CATS[k].color}"></i></div><span class="n">${m}/${all.length}</span></div>`; }
+  const chips=[["all","すべて"],...Object.entries(CATS).filter(([k])=>hasCat(k)).map(([k,v])=>[k,v.name])]
+    .map(([k,n])=>`<button class="chip ${S.filter===k?"on":""}" data-f="${k}">${n}</button>`).join("");
+  $("#app").innerHTML=`
+  <div class="top"><div class="brand">Vocab<span>Up</span></div>
+    <div class="pills"><span class="pill">🔥 ${streak()}日</span><span class="pill">⭐ ${S.xp}</span></div></div>
+  <div class="card lvl">
+    <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/>
+      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--good)" stroke-width="7" stroke-linecap="round"
+       stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 32 32)"/>
+      <text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${today}</text></svg>
+    <div style="flex:1"><h2>Lv. ${L.lv}</h2><p>今日の目標 ${today}/${goal}問 ・ 次のレベルまで ${L.need-L.cur} XP</p>
+      <div class="bar"><i style="width:${L.cur/L.need*100}%"></i></div></div></div>
+  <div class="section-t">出題範囲</div>
+  <div class="chips">${chips}</div>
+  <div class="section-t">モード</div>
+  <div class="modes">
+    <button class="mode wide" data-m="review"><span class="ic">🔁</span><div><b>今日の復習</b><br><small>間違えた・忘れかけの単語</small></div>
+      <span class="badge ${due?"":"zero"}">${due}</span></button>
+    <button class="mode" data-m="quiz"><span class="ic">🎯</span><b>4択クイズ</b><small>英⇄日 10問。コンボでXPボーナス</small></button>
+    <button class="mode" data-m="upgrade"><span class="ic">✨</span><b>言い換えチャレンジ</b><small>稚拙な表現を洗練された表現に</small></button>
+    <button class="mode" data-m="flash"><span class="ic">🃏</span><b>カード</b><small>めくって覚える。自己採点</small></button>
+    <button class="mode" data-m="sprint"><span class="ic">⚡</span><b>60秒スプリント</b><small>時間内に何問?ベスト ${S.best}</small></button>
+    <button class="mode wide" data-m="sort"><span class="ic">🗂️</span><div><b>知ってる単語を仕分け</b><br><small>知っている単語を除外して、覚えたい単語だけに集中</small></div><span class="badge zero">${pool(true).filter(x=>!S.sorted[x.id]&&!known(x.id)).length}</span></button>
+    <button class="mode wide" data-m="speak"><span class="ic">🗣️</span><div><b>日→英 言えるかな</b><br><small>日本語を見て英語を口に出す。会話の瞬発力を鍛える</small></div></button>
+  </div>
+  <div class="section-t">習得状況(${MASTER}回以上連続正解 or「知ってる」)</div>
+  <div class="card cats">${cats}</div>
+  <div class="credit">「頻出単語」「会話の基本語」の見出し語は New General Service List / NGSL-Spoken(Browne &amp; Culligan, 2013, CC BY-SA 4.0)に基づいて選定しています。意味・例文・訳は独自に作成。</div>
+  <div class="foot"><button class="link" data-m="list">単語一覧</button><button class="link" data-m="import">マイ単語を追加</button><button class="link" data-m="reset">記録をリセット</button></div>`;
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;save();home();});
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
+    const m=b.dataset.m;
+    if(m==="quiz") startGame(buildSession(10),"quiz");
+    else if(m==="upgrade") startGame(buildSession(10,true),"quiz");
+    else if(m==="review"){ const s=buildSession(15,false,true); if(!s.length){alert("今日の復習はありません。クイズで新しい単語に挑戦しましょう!");return;} startGame(s,"quiz"); }
+    else if(m==="flash") flash(buildSession(15));
+    else if(m==="speak") flash(buildSession(15).filter(x=>x.cat!=="upgrade").concat([]),"j2e");
+    else if(m==="import") importView();
+    else if(m==="sort") sortView();
+    else if(m==="sprint") startGame(buildSession(60),"sprint");
+    else if(m==="list") list();
+    else if(m==="reset"){ if(confirm("学習記録をすべて消去しますか?(マイ単語は残ります)")){ const cu=S.custom; S={custom:cu}; load(); S.filter="all"; save(); home(); } }
+  });
+}
+
+let G=null;
+function startGame(items,mode){
+  if(!items.length){ alert("出題できる単語がありません"); return; }
+  G={mode,items,i:0,score:0,combo:0,maxc:0,xp:0,ok:0,miss:[],t0:Date.now(),timer:null,left:60};
+  if(mode==="sprint"){ G.timer=setInterval(()=>{ G.left--; const b=$("#tbar"); if(b) b.style.width=(G.left/60*100)+"%";
+      const tl=$("#tl"); if(tl) tl.textContent=G.left+"s"; if(G.left<=0){ clearInterval(G.timer); result(); } },1000); }
+  question();
+}
+function quitGame(){ if(G&&G.timer) clearInterval(G.timer); G=null; home(); }
+function question(){
+  if(G.i>=G.items.length){ if(G.mode==="sprint"){ G.items.push(...buildSession(30)); } else return result(); }
+  const q=makeQ(G.items[G.i]); G.q=q; G.answered=false;
+  const it=q.item, cat=CATS[it.cat];
+  let prompt, hint="";
+  if(q.type==="up"){
+    prompt=`<div class="prompt sent">${esc(it.s).replace("{}",`<mark>${esc(it.plain)}</mark>`)}</div>`;
+    hint="赤い部分を、より洗練された表現にすると?";
+  } else if(q.type==="e2j"){ prompt=`<div class="prompt">${esc(it.en)}</div>`; hint="日本語の意味は?"; }
+  else { prompt=`<div class="prompt ja">${esc(it.ja)}</div>`; hint="英語で言うと?"; }
+  const prog = G.mode==="sprint"
+    ? `<div class="gbar"><div class="bar"><i id="tbar" style="width:${G.left/60*100}%;background:var(--gold)"></i></div></div><div class="combo" id="tl">${G.left}s</div>`
+    : `<div class="gbar"><div class="bar"><i style="width:${G.i/G.items.length*100}%"></i></div></div><div class="combo">${G.combo>=2?"🔥×"+G.combo:""}</div>`;
+  $("#app").innerHTML=`
+  <div class="ghead"><button class="x" id="quit">×</button>${prog}</div>
+  <div class="card q"><span class="tag" style="background:${cat.color}">${cat.name}</span>
+    <span class="dir">${G.mode==="sprint"?"スコア "+G.score:(G.i+1)+" / "+G.items.length}</span>
+    ${prompt}<div class="hint">${hint}</div></div>
+  <div class="opts">${q.choices.map((c,k)=>`<button class="opt" data-k="${k}">${esc(c)}</button>`).join("")}</div>
+  <div class="fb" id="fb"></div>`;
+  $("#quit").onclick=quitGame;
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+}
+function answer(btn){
+  if(G.answered) return; G.answered=true;
+  const q=G.q, pickd=q.choices[+btn.dataset.k], ok=pickd===q.answer, it=q.item;
+  document.querySelectorAll(".opt").forEach(b=>{ const c=q.choices[+b.dataset.k];
+    if(c===q.answer) b.classList.add("right"); else if(b===btn) b.classList.add("wrong"); else b.classList.add("dim"); });
+  record(it.id,ok);
+  if(ok){ G.combo++; G.maxc=Math.max(G.maxc,G.combo); G.ok++; G.score++;
+    const gain=10+Math.min(G.combo-1,5)*2; G.xp+=gain; S.xp+=gain; floatTxt("+"+gain); vib(15); }
+  else { G.combo=0; G.miss.push(it); btn.classList.add("shake"); vib([30,40,30]); }
+  save();
+  if(G.mode==="sprint"){ setTimeout(()=>{ if(G){ G.i++; question(); } }, ok?350:900); return; }
+  const fb=$("#fb");
+  const head = it.cat==="upgrade"
+    ? `${ok?"✅ ナイス!":"❌ 惜しい"} <b>${esc(it.plain)}</b> → <b>${esc(it.en)}</b>`
+    : `${ok?"✅ 正解!":"❌ 正解は"} <b>${esc(it.en)}</b> = ${esc(it.ja)}`;
+  const ex = it.cat==="upgrade"
+    ? esc(it.s).replace("{}",`<mark class="good">${esc(it.en)}</mark>`)
+    : esc(it.ex);
+  fb.className="fb show "+(ok?"ok":"ng");
+  fb.innerHTML=`${it.em?`<div class="em">${it.em}</div>`:""}<h3>${head}</h3>${it.cat==="upgrade"?`<div class="exj">${esc(it.ja)}</div>`:""}<div class="ex">${ex}</div>${it.exja?`<div class="exj">${esc(it.exja)}</div>`:""}${it.hook?`<div class="hook">💡 ${esc(it.hook)}</div>`:""}
+    ${ok?`<button class="link knownbtn" id="kn">これは知ってる → 今後出さない</button>`:""}
+    <button class="btn" id="next">${G.i+1>=G.items.length?"結果を見る":"次へ"}</button>`;
+  $("#next").onclick=()=>{ G.i++; question(); };
+  const kn=$("#kn"); if(kn) kn.onclick=()=>{ S.known[it.id]=true; save(); kn.textContent="✓ 除外しました(一覧から戻せます)"; kn.disabled=true; };
+  fb.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function result(){
+  if(G.timer) clearInterval(G.timer);
+  const total=G.mode==="sprint"?G.i:G.items.length, rate=total?G.ok/total:0;
+  let stars=rate>=.9?3:rate>=.7?2:rate>=.4?1:0;
+  let title=["もう一息!","いい調子!","すばらしい!","パーフェクト級!"][stars];
+  if(G.mode==="sprint"){ if(G.score>S.best){ S.best=G.score; title="自己ベスト更新!"; } save(); }
+  const miss=[...new Map(G.miss.map(x=>[x.id,x])).values()];
+  $("#app").innerHTML=`
+  <div class="card res">
+    <div class="stars">${"★".repeat(stars)}<span style="opacity:.25">${"★".repeat(3-stars)}</span></div>
+    <h2>${title}</h2><div style="color:var(--sub);font-size:14px">${G.mode==="sprint"?"60秒スプリント":"クイズ"}終了</div>
+    <div class="stats3"><div><b>${G.ok}/${total}</b><small>正解</small></div><div><b>${G.maxc}</b><small>最大コンボ</small></div><div><b>+${G.xp}</b><small>XP</small></div></div>
+    ${miss.length?`<div class="miss"><b>間違えた表現(復習に追加済み)</b><ul>${miss.map(x=>`<li><b>${esc(x.cat==="upgrade"?x.plain+" → "+x.en:x.en)}</b> — ${esc(x.ja)}</li>`).join("")}</ul></div>`:""}
+    <button class="btn" id="again">もう一度</button><button class="btn ghost" id="back">ホームへ</button>
+  </div>`;
+  const mode=G.mode; G=null;
+  $("#again").onclick=()=> mode==="sprint"?startGame(buildSession(60),"sprint"):startGame(buildSession(10),"quiz");
+  $("#back").onclick=home;
+}
+function flash(items,dir){
+  if(!items.length){ alert("出題できる単語がありません"); return; }
+  let i=0, ok=0;
+  function show(){
+    if(i>=items.length){ $("#app").innerHTML=`<div class="card res"><div class="stars">🃏</div><h2>おつかれさま!</h2>
+      <div style="color:var(--sub)">${items.length}枚中 ${ok}枚「覚えた」</div><button class="btn" id="back">ホームへ</button></div>`; $("#back").onclick=home; return; }
+    const it=items[i], cat=CATS[it.cat];
+    const hk = (it.exja?`<div class="exj" style="margin-top:4px">${esc(it.exja)}</div>`:"")+(it.hook?`<div class="hook">💡 ${esc(it.hook)}</div>`:"");
+    const emf = it.em?`<div class="em">${it.em}</div>`:"";
+    let front, back;
+    if(it.cat==="upgrade"){
+      front=`<div class="mid" style="color:var(--bad)">${esc(it.plain)}</div><div style="color:var(--sub);margin-top:6px">これをもっと洗練させると?</div>`;
+      back=`${emf}<div class="big" style="color:var(--good)">${esc(it.en)}</div><div class="mid" style="margin-top:4px">${esc(it.ja)}</div><div class="ex">${esc(it.ex)}</div>${hk}`;
+    } else if(dir==="j2e"){
+      front=`${emf}<div class="mid">${esc(it.ja)}</div><div style="color:var(--sub);margin-top:8px;font-size:14px">英語で声に出して言ってみよう</div>`;
+      back=`<div class="big">${esc(it.en)}</div><div class="ex">${esc(it.ex)}</div>${hk}`;
+    } else {
+      front=`${emf}<div class="big">${esc(it.en)}</div>`;
+      back=`${emf}<div class="mid">${esc(it.ja)}</div><div class="ex">${esc(it.ex)}</div>${hk}`;
+    }
+    $("#app").innerHTML=`
+    <div class="ghead"><button class="x" id="quit">×</button><div class="gbar"><div class="bar"><i style="width:${i/items.length*100}%"></i></div></div><div class="combo" style="color:var(--sub)">${i+1}/${items.length}</div></div>
+    <div class="flip" id="fl"><div class="in">
+      <div class="face card"><span class="tag" style="position:absolute;top:10px;left:12px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff;background:${cat.color}">${cat.name}</span>${front}<span class="tap">タップしてめくる</span></div>
+      <div class="face card back">${back}</div></div></div>
+    <div class="row2" id="rate" style="visibility:hidden"><button class="btn red" id="ng">${dir==="j2e"?"言えなかった":"まだ"}</button><button class="btn green" id="ok">${dir==="j2e"?"言えた":"覚えた"}</button></div>`;
+    $("#quit").onclick=home;
+    $("#fl").onclick=()=>{ $("#fl").classList.toggle("on"); $("#rate").style.visibility="visible"; };
+    $("#ng").onclick=()=>{ record(it.id,false); save(); i++; show(); };
+    $("#ok").onclick=()=>{ record(it.id,true); S.xp+=5; ok++; save(); i++; show(); };
+  }
+  show();
+}
+function list(){
+  $("#app").innerHTML=`<div class="ghead"><button class="x" id="quit">×</button><b style="font-size:18px">単語一覧</b></div>
+    <input class="search" id="q" placeholder="検索(英語・日本語)" autocomplete="off"><div style="color:var(--sub);font-size:12px;margin:-4px 4px 8px">タップで「知ってる」の切り替え</div><div id="ls"></div>`;
+  $("#quit").onclick=home;
+  const render=()=>{ const t=$("#q").value.trim().toLowerCase();
+    const xs=pool(true).filter(x=>!t||(x.en+x.ja+(x.plain||"")).toLowerCase().includes(t));
+    $("#ls").innerHTML=xs.length?xs.map(x=>{ const b=Math.max(0,st(x.id).box);
+      return `<div class="item ${known(x.id)?"kn":""}" data-id="${x.id}"><span class="lv">${known(x.id)?`<b class="kntag">知ってる</b>`:""}${[1,2,3,4].map(k=>`<i class="${b>=k?"f":""}"></i>`).join("")}</span>
+        <div class="en">${x.em?x.em+" ":""}${esc(x.cat==="upgrade"?x.plain+" → "+x.en:x.en)}</div><div class="ja">${esc(x.ja)}</div>${x.hook?`<div class="ja" style="font-size:12px">💡 ${esc(x.hook)}</div>`:""}</div>`; }).join("")
+      :`<div class="empty">見つかりません</div>`; };
+  $("#q").oninput=render; render();
+  $("#ls").onclick=(e)=>{ const el=e.target.closest(".item"); if(!el) return; const id=el.dataset.id;
+    if(known(id)){ if(confirm("「知ってる」を解除して、また出題しますか?")){ delete S.known[id]; save(); render(); } }
+    else if(confirm("この単語を「知ってる」にして、出題から外しますか?")){ S.known[id]=true; save(); render(); } };
+}
+
+function importView(){
+  $("#app").innerHTML=`<div class="ghead"><button class="x" id="quit">×</button><b style="font-size:18px">マイ単語を追加</b></div>
+  <div class="card" style="font-size:14px;color:var(--sub)">1行に1語。<b>英語, 日本語, 例文(省略可), 覚え方(省略可)</b> の順にカンマかタブで区切ります。<br>例:<br><code>debilitate, 衰弱させる, The illness debilitated him., イタリア語 debole=弱い</code></div>
+  <textarea class="search" id="ta" style="margin-top:12px" placeholder="figure out, 理解する"></textarea>
+  <button class="btn" id="add">追加する</button>
+  <div class="section-t">登録済み(${S.custom.length}語)</div>
+  <div id="ml">${S.custom.length?S.custom.slice().reverse().map(r=>`<div class="item"><button class="link" style="float:right" data-del="${r.id}">削除</button><div class="en">${esc(r.en)}</div><div class="ja">${esc(r.ja)}</div></div>`).join(""):`<div class="empty">まだありません</div>`}</div>`;
+  $("#quit").onclick=home;
+  $("#add").onclick=()=>{
+    const lines=$("#ta").value.split(/\n/).map(l=>l.trim()).filter(Boolean); let n=0;
+    for(const l of lines){ const f=(l.includes("\t")?l.split("\t"):l.split(/,|，/)).map(t=>t.trim());
+      if(f.length<2||!f[0]||!f[1]) continue;
+      let ex="",hook="";
+      if(f.length===3) ex=f[2];
+      else if(f.length>=4){ ex=f.slice(2,-1).join(", "); hook=f[f.length-1]; }
+      S.custom.push({id:"mine"+Date.now().toString(36)+n,en:f[0],ja:f[1],ex,hook}); n++; }
+    buildItems(); save(); alert(n+"語を追加しました"); importView(); };
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.custom=S.custom.filter(r=>r.id!==b.dataset.del); delete S.items[b.dataset.del]; buildItems(); save(); importView(); });
+}
+
+function sortView(){
+  const list=shuffle(pool(true).filter(x=>!S.sorted[x.id]&&!known(x.id)));
+  let i=0,k=0,w=0;
+  function show(){
+    if(i>=list.length){ $("#app").innerHTML=`<div class="card res"><div class="stars">🗂️</div><h2>仕分け完了!</h2>
+      <div style="color:var(--sub)">知ってる ${k}語 ・ 覚えたい ${w}語</div><button class="btn" id="back">ホームへ</button></div>`; $("#back").onclick=home; return; }
+    const it=list[i], cat=CATS[it.cat];
+    $("#app").innerHTML=`
+    <div class="ghead"><button class="x" id="quit">×</button><div class="gbar"><div class="bar"><i style="width:${i/list.length*100}%"></i></div></div><div class="combo" style="color:var(--sub)">${i+1}/${list.length}</div></div>
+    <div class="card sortcard" id="sc"><span style="align-self:center;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff;background:${cat.color};margin-bottom:14px">${cat.name}</span>
+      <div class="big" style="font-size:28px;font-weight:800">${esc(it.cat==="upgrade"?it.plain+" → "+it.en:it.en)}</div>
+      <div id="ans" style="margin-top:12px;color:var(--sub);font-size:14px">意味が分かる?(タップで答えを表示)</div></div>
+    <div class="row2"><button class="btn green" id="k">知ってる</button><button class="btn red" id="w">覚えたい</button></div>
+    <div style="text-align:center;color:var(--sub);font-size:12px;margin-top:10px">「知ってる」は出題されなくなります(一覧から戻せます)</div>`;
+    $("#quit").onclick=home;
+    $("#sc").onclick=()=>{ $("#ans").innerHTML=`<div style="font-size:18px;color:var(--ink);font-weight:700">${it.em?it.em+" ":""}${esc(it.ja)}</div><div style="margin-top:8px">${esc(it.ex)}</div>${it.exja?`<div style="font-size:13px">${esc(it.exja)}</div>`:""}`; };
+    $("#k").onclick=()=>{ S.known[it.id]=true; S.sorted[it.id]=1; k++; save(); i++; show(); };
+    $("#w").onclick=()=>{ S.sorted[it.id]=1; w++; save(); i++; show(); };
+  }
+  if(!list.length){ alert("仕分けする単語はもうありません"); return; }
+  show();
+}
+
+load(); home();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+</script>
+</body>
+</html>
